@@ -1,0 +1,119 @@
+/* One chore row on the kid's Today screen. The action + secondary affordance
+   depend on the task state (pending / awaiting / verified / redo). */
+import type { Task } from "@/domain/types";
+import { Icon } from "@/icons";
+import { ChunkyButton, HalfStar, Star, useLoc } from "@/components/ui";
+import { useT } from "@/i18n";
+
+const MASCOT = "Tara";
+
+export function TaskCard({ task, onDone }: { task: Task; onDone: (task: Task) => void }) {
+  const t = useT();
+  const L = useLoc();
+  const borderCol =
+    task.state === "verified"
+      ? "var(--good-soft)"
+      : task.state === "redo"
+        ? "var(--redo-soft)"
+        : "var(--line)";
+
+  return (
+    <div
+      className="anim-fadeup"
+      style={{
+        display: "flex",
+        alignItems: "center",
+        gap: 13,
+        background: "var(--card)",
+        border: `2px solid ${borderCol}`,
+        borderRadius: 26,
+        padding: 13,
+        boxShadow: "var(--shadow-sm)",
+      }}
+    >
+      <div style={{ width: 76, height: 76, flexShrink: 0, borderRadius: 22, background: "var(--card2)", display: "grid", placeItems: "center" }}>
+        <Icon name={task.icon} size={62} />
+      </div>
+
+      <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 6 }}>
+        <div style={{ fontFamily: "'Baloo 2', cursive", fontWeight: 700, fontSize: 19, lineHeight: 1.12, color: "var(--ink)" }}>
+          {L(task.title)}
+        </div>
+        <div style={{ display: "flex", alignItems: "center", gap: 7, flexWrap: "wrap" }}>
+          <span style={{ display: "inline-flex", alignItems: "center", gap: 4, background: "var(--star-soft)", borderRadius: 999, padding: "3px 9px", fontWeight: 800, fontSize: 13, color: "var(--ink)" }}>
+            <Star size={15} /> ×{task.stars}
+          </span>
+
+          {task.state === "awaiting" && (
+            <span className="anim-pulse" style={chip("var(--marigold-soft)", "var(--ink2)")}>
+              {t("task.tellingGrownUp", { mascot: MASCOT })}
+            </span>
+          )}
+
+          {task.state === "verified" && (
+            <span style={chip("var(--good-soft)", "var(--good)")}>
+              <svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M4 13 L10 19 L20 6" stroke="var(--good)" strokeWidth={3.5} fill="none" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+              {t("task.shabashFrom", { name: task.verifiedBy ?? t("task.aGrownUp") })}
+            </span>
+          )}
+
+          {task.state === "redo" && task.redoNote && (
+            <span style={chip("var(--redo-soft)", "var(--redo)")}>↺ {L(task.redoNote)}</span>
+          )}
+        </div>
+      </div>
+
+      {task.state === "pending" && (
+        <ChunkyButton
+          onClick={() => onDone(task)}
+          style={{ flexShrink: 0, fontSize: 19, borderRadius: 22, padding: "12px 18px", minHeight: 56, minWidth: 88 }}
+        >
+          {t("task.done")}
+        </ChunkyButton>
+      )}
+
+      {task.state === "redo" && (
+        <ChunkyButton
+          tone="teal"
+          onClick={() => onDone(task)}
+          style={{ flexShrink: 0, fontSize: 17, borderRadius: 22, padding: "12px 16px", minHeight: 56 }}
+        >
+          {t("task.again")}
+        </ChunkyButton>
+      )}
+
+      {task.state === "awaiting" && (
+        <div style={{ flexShrink: 0, display: "flex", flexDirection: "column", alignItems: "center", gap: 3, padding: "0 6px" }} aria-label={t("task.halfStarEarned")}>
+          <div className="anim-wiggle">
+            <HalfStar size={34} />
+          </div>
+          <span style={{ fontSize: 11, fontWeight: 800, color: "var(--ink3)" }}>½</span>
+        </div>
+      )}
+
+      {task.state === "verified" && (
+        <div style={{ flexShrink: 0, display: "flex", gap: 2, padding: "0 4px" }}>
+          {Array.from({ length: task.stars }).map((_, i) => (
+            <Star key={i} size={21} />
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function chip(bg: string, color: string): React.CSSProperties {
+  return {
+    display: "inline-flex",
+    alignItems: "center",
+    gap: 5,
+    background: bg,
+    borderRadius: 999,
+    padding: "3px 10px",
+    fontWeight: 800,
+    fontSize: 12.5,
+    color,
+  };
+}

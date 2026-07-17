@@ -1,0 +1,245 @@
+/* ============================================================================
+   Sitara design tokens — ported verbatim from the prototype (Sitara.dc.html).
+   Colors, radii, shadows and motion are final and intentional. Do not tweak.
+   Light is the default; `.dark` on <body> flips to the night theme.
+   Copy is translated in JS (see src/i18n), not via CSS display tokens.
+   ========================================================================== */
+
+:root,
+body {
+  --bg: #fff4e3;
+  --bg2: #fae8cc;
+  --card: #fffcf5;
+  --card2: #fbedd6;
+  --ink: #38281a;
+  --ink2: #77614c;
+  --ink3: #a68f76;
+  --line: rgba(122, 86, 44, 0.16);
+  --marigold: #ffad33;
+  --marigold-deep: #d98a0f;
+  --on-marigold: #472a00;
+  --marigold-soft: rgba(255, 173, 51, 0.16);
+  --teal: #0e8176;
+  --teal-deep: #0a5f57;
+  --on-teal: #ffffff;
+  --teal-soft: rgba(14, 129, 118, 0.1);
+  --teal-text: #0e8176;
+  --star: #ffb300;
+  --star-soft: rgba(255, 179, 0, 0.15);
+  --good: #2e8f55;
+  --good-soft: rgba(46, 158, 91, 0.13);
+  --redo: #c9432b;
+  --redo-soft: rgba(226, 92, 58, 0.13);
+  --focus: #8a5cf6;
+  --scrim: rgba(56, 35, 10, 0.5);
+  --shadow: 0 10px 26px rgba(158, 109, 39, 0.13);
+  --shadow-sm: 0 4px 12px rgba(158, 109, 39, 0.11);
+  --tara-glow: rgba(222, 138, 19, 0.3);
+  --stars-op: 0;
+  --photo: #efe0c4;
+
+  /* Layout — mobile-first defaults; flipped at the 768px breakpoint below.
+     --bnav: floating bottom nav (mobile) · --sbar: left sidebar (web)
+     --shell: app grid columns · --grid2/3: responsive card grids */
+  --bnav: flex;
+  --sbar: none;
+  --pad: 16px;
+  --grid2: 1fr;
+  --grid3: 1fr;
+  --shell: 1fr;
+}
+
+@media (min-width: 768px) {
+  :root,
+  body {
+    --bnav: none;
+    --sbar: flex;
+    --pad: 24px;
+    --grid2: 1fr 1fr;
+    --grid3: 1fr 1fr;
+    --shell: 232px 1fr;
+  }
+}
+
+@media (min-width: 1024px) {
+  :root,
+  body {
+    --pad: 32px;
+    --grid3: 1fr 1fr 1fr;
+  }
+}
+
+body.dark {
+  --bg: #141639;
+  --bg2: #1b1e4b;
+  --card: #20244f;
+  --card2: #2a2e60;
+  --ink: #f2efff;
+  --ink2: #bcb9e2;
+  --ink3: #8e8bbe;
+  --line: rgba(170, 170, 255, 0.16);
+  --marigold: #ffb44d;
+  --marigold-deep: #a96a02;
+  --on-marigold: #3a2300;
+  --marigold-soft: rgba(255, 180, 77, 0.14);
+  --teal: #2fd0bf;
+  --teal-deep: #0f8478;
+  --on-teal: #04312c;
+  --teal-soft: rgba(47, 208, 191, 0.13);
+  --teal-text: #4fdccd;
+  --star: #ffd75e;
+  --star-soft: rgba(255, 215, 94, 0.15);
+  --good: #4cc97e;
+  --good-soft: rgba(76, 201, 126, 0.15);
+  --redo: #ff8563;
+  --redo-soft: rgba(255, 123, 87, 0.15);
+  --focus: #a78bff;
+  --scrim: rgba(4, 5, 22, 0.68);
+  --shadow: 0 12px 28px rgba(0, 0, 0, 0.42);
+  --shadow-sm: 0 4px 14px rgba(0, 0, 0, 0.38);
+  --tara-glow: rgba(255, 210, 90, 0.55);
+  --stars-op: 1;
+  --photo: #2e3263;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: "Nunito", system-ui, sans-serif;
+  font-size: 16px;
+  transition: background 0.35s;
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: var(--teal-text);
+  font-weight: 700;
+}
+a:hover {
+  color: var(--marigold-deep);
+}
+button {
+  font: inherit;
+  -webkit-tap-highlight-color: transparent;
+}
+input {
+  font: inherit;
+}
+
+/* ---- Motion (all <= 400ms; springs for celebratory pops) ---- */
+@keyframes floaty {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-7px);
+  }
+}
+@keyframes twinkle {
+  0%,
+  100% {
+    opacity: 0.25;
+    transform: scale(0.8);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.15);
+  }
+}
+@keyframes popIn {
+  0% {
+    transform: scale(0.55);
+    opacity: 0;
+  }
+  70% {
+    transform: scale(1.06);
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes wiggle {
+  0%,
+  100% {
+    transform: rotate(-3deg);
+  }
+  50% {
+    transform: rotate(3deg);
+  }
+}
+@keyframes pulseSoft {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.55;
+  }
+}
+@keyframes flashIn {
+  0% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(-6px);
+  }
+  60% {
+    transform: translateX(6px);
+  }
+}
+
+.anim-floaty {
+  animation: floaty 3s ease-in-out infinite;
+}
+.anim-fadeup {
+  animation: fadeUp 0.35s ease both;
+}
+.anim-popin {
+  animation: popIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+.anim-wiggle {
+  animation: wiggle 2.6s ease-in-out infinite;
+}
+.anim-pulse {
+  animation: pulseSoft 2s ease-in-out infinite;
+}
+.tara-glow {
+  filter: drop-shadow(0 0 14px var(--tara-glow));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
