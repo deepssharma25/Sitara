@@ -1,9 +1,11 @@
-/* PARENT — Dashboard: the console home. Greeting, a verification-queue banner,
-   a couple of family stats, and a card per child (stars, streak, goal progress,
-   task state chips, and "+ Assign a chore"). English-only. */
+/* PARENT — Home: the console dashboard. Greeting, the review-to-approve CTA,
+   at-a-glance family metrics (folded in from the old Insights tab), a card per
+   child (stars, streak, garden progress, verified/awaiting split, chores), and
+   the family-favourite chore. English follows the chosen app language. */
+import type { ReactNode } from "react";
 import { useAppData } from "@/app/AppDataProvider";
 import { gardenProgress } from "@/domain/garden";
-import type { Kid, TaskState } from "@/domain/types";
+import type { Kid, Localized, TaskState } from "@/domain/types";
 import { Icon, Glyph } from "@/icons";
 import { Star, useLoc } from "@/components/ui";
 import { useT, type StringKey } from "@/i18n";
@@ -23,10 +25,26 @@ export function Dashboard({
   onAssign: (kidId: string) => void;
 }) {
   const t = useT();
-  const { kids, adults, awaitingTasks, verifierName } = useAppData();
+  const L = useLoc();
+  const { kids, awaitingTasks, verifierName, tasksForKid } = useAppData();
 
   const totalLifetime = kids.reduce((s, k) => s + k.lifetime, 0);
   const bestStreak = kids.reduce((m, k) => Math.max(m, k.streak), 0);
+
+  // Average wait for a shabash across chores currently awaiting approval.
+  const waits = awaitingTasks.map((task) => task.minutesAgo ?? 0);
+  const avgWait = waits.length ? Math.round(waits.reduce((a, b) => a + b, 0) / waits.length) : 0;
+  const slow = avgWait > 60;
+
+  // Family-favourite: the chore assigned most across all kids.
+  const counts = new Map<string, { count: number; icon: Kid["avatar"]; title: Localized }>();
+  for (const kid of kids) {
+    for (const task of tasksForKid(kid.id)) {
+      const prev = counts.get(task.title.en);
+      counts.set(task.title.en, { count: (prev?.count ?? 0) + 1, icon: task.icon, title: task.title });
+    }
+  }
+  const favourite = [...counts.values()].sort((a, b) => b.count - a.count)[0];
 
   return (
     <div style={{ marginTop: 6 }}>
@@ -35,7 +53,7 @@ export function Dashboard({
       </h1>
       <p style={{ margin: "2px 0 0", fontWeight: 700, color: "var(--ink2)" }}>{t("p.dash.subtitle")}</p>
 
-      {/* Verification banner */}
+      {/* Review-to-approve CTA */}
       {awaitingTasks.length > 0 && (
         <button
           onClick={onVerify}
@@ -54,11 +72,20 @@ export function Dashboard({
         </button>
       )}
 
-      {/* Family stats */}
-      <div style={{ display: "grid", gridTemplateColumns: "var(--grid2)", gap: 12, marginTop: 14 }}>
-        <StatCard icon={<Star size={22} />} value={String(totalLifetime)} label={t("p.dash.statStars")} />
-        <StatCard icon={<Glyph name="flame" size={22} />} value={t("p.dash.dayValue", { n: bestStreak })} label={t("p.dash.statStreak")} />
+      {/* At-a-glance metrics (was the Insights tab) */}
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 150px), 1fr))", gap: 12, marginTop: 14 }}>
+        <StatCard icon={<Star size={20} />} value={String(totalLifetime)} label={t("p.dash.statStars")} />
+        <StatCard icon={<Glyph name="flame" size={20} />} value={t("p.dash.dayValue", { n: bestStreak })} label={t("p.dash.statStreak")} />
+        <StatCard icon={<Glyph name="clock" size={20} />} value={String(awaitingTasks.length)} label={t("p.dash.awaiting")} />
+        <StatCard icon={<Glyph name="clock" size={20} />} value={t("p.insights.mins", { n: avgWait })} label={t("p.dash.avgWait")} tone={slow ? "warn" : undefined} />
       </div>
+
+      {/* >1hr nudge — the one insight worth surfacing on Home */}
+      {slow && (
+        <div style={{ marginTop: 10, display: "flex", alignItems: "center", gap: 8, background: "var(--redo-soft)", color: "var(--redo)", borderRadius: 14, padding: "10px 12px", fontWeight: 800, fontSize: 12.5 }}>
+          <Glyph name="warn" size={16} /> {t("p.insights.slowWarn")}
+        </div>
+      )}
 
       {/* Per-child cards */}
       <div style={{ display: "grid", gridTemplateColumns: "var(--grid2)", gap: 14, marginTop: 14 }}>
@@ -67,30 +94,30 @@ export function Dashboard({
         ))}
       </div>
 
-      {/* Household */}
-      <div style={{ marginTop: 16, fontWeight: 800, fontSize: 13, color: "var(--ink3)", textTransform: "uppercase", letterSpacing: 1 }}>{t("p.dash.grownups")}</div>
-      <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 8 }}>
-        {adults.map((a) => (
-          <span key={a.id} style={{ display: "inline-flex", alignItems: "center", gap: 7, background: "var(--card)", border: "2px solid var(--line)", borderRadius: 999, padding: "5px 12px 5px 6px", fontWeight: 800, fontSize: 13 }}>
-            <span style={{ width: 26, height: 26, borderRadius: "50%", background: "var(--card2)", display: "grid", placeItems: "center" }}>
-              <Icon name={a.avatar} size={20} />
-            </span>
-            {a.name}
-            <span style={{ fontSize: 11, color: "var(--ink3)" }}>· {t(("p.role." + a.role) as StringKey)}</span>
+      {/* Family favourite */}
+      {favourite && favourite.count > 1 && (
+        <div style={{ display: "flex", alignItems: "center", gap: 12, marginTop: 14, background: "var(--card)", border: "2px solid var(--line)", borderRadius: 20, padding: "12px 14px", boxShadow: "var(--shadow-sm)" }}>
+          <span style={{ width: 44, height: 44, borderRadius: 14, background: "var(--card2)", display: "grid", placeItems: "center", flexShrink: 0 }}>
+            <Icon name={favourite.icon} size={34} />
           </span>
-        ))}
-      </div>
+          <div style={{ minWidth: 0 }}>
+            <div style={{ fontSize: 12, fontWeight: 800, letterSpacing: 1, textTransform: "uppercase", color: "var(--ink3)" }}>{t("p.insights.mostAssigned")}</div>
+            <div style={{ fontFamily: "'Baloo 2', cursive", fontWeight: 800, fontSize: 16 }}>{L(favourite.title)}</div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
 
-function StatCard({ icon, value, label }: { icon: React.ReactNode; value: string; label: string }) {
+function StatCard({ icon, value, label, tone }: { icon: ReactNode; value: string; label: string; tone?: "warn" }) {
+  const warn = tone === "warn";
   return (
-    <div style={{ display: "flex", alignItems: "center", gap: 12, background: "var(--card)", border: "2px solid var(--line)", borderRadius: 20, padding: "14px 16px", boxShadow: "var(--shadow-sm)" }}>
-      <span style={{ width: 44, height: 44, borderRadius: 14, background: "var(--card2)", display: "grid", placeItems: "center", flexShrink: 0 }}>{icon}</span>
-      <div>
-        <div style={{ fontFamily: "'Baloo 2', cursive", fontWeight: 800, fontSize: 22, lineHeight: 1 }}>{value}</div>
-        <div style={{ fontWeight: 700, fontSize: 12.5, color: "var(--ink2)" }}>{label}</div>
+    <div style={{ display: "flex", alignItems: "center", gap: 12, background: warn ? "var(--redo-soft)" : "var(--card)", border: `2px solid ${warn ? "var(--redo-soft)" : "var(--line)"}`, borderRadius: 20, padding: "14px 16px", boxShadow: "var(--shadow-sm)" }}>
+      <span style={{ width: 42, height: 42, borderRadius: 14, background: warn ? "var(--card)" : "var(--card2)", color: warn ? "var(--redo)" : "var(--ink2)", display: "grid", placeItems: "center", flexShrink: 0 }}>{icon}</span>
+      <div style={{ minWidth: 0 }}>
+        <div style={{ fontFamily: "'Baloo 2', cursive", fontWeight: 800, fontSize: 22, lineHeight: 1, color: warn ? "var(--redo)" : "var(--ink)" }}>{value}</div>
+        <div style={{ fontWeight: 700, fontSize: 12.5, color: warn ? "var(--redo)" : "var(--ink2)" }}>{label}</div>
       </div>
     </div>
   );
@@ -102,6 +129,10 @@ function ChildCard({ kid, onAssign }: { kid: Kid; onAssign: () => void }) {
   const { tasksForKid } = useAppData();
   const kidTasks = tasksForKid(kid.id);
   const prog = gardenProgress(kid.lifetime);
+
+  const verified = kidTasks.filter((task) => task.state === "verified").length;
+  const awaiting = kidTasks.filter((task) => task.state === "awaiting").length;
+  const barTotal = Math.max(1, verified + awaiting);
 
   return (
     <div style={{ background: "var(--card)", border: "2px solid var(--line)", borderRadius: 24, padding: 16, boxShadow: "var(--shadow-sm)" }}>
@@ -129,6 +160,20 @@ function ChildCard({ kid, onAssign }: { kid: Kid; onAssign: () => void }) {
       <div style={{ marginTop: 5, height: 10, borderRadius: 999, background: "var(--card2)", overflow: "hidden" }}>
         <div style={{ height: "100%", width: `${prog.pct}%`, borderRadius: 999, background: "linear-gradient(90deg, #6BC17D, var(--teal))" }} />
       </div>
+
+      {/* verified vs awaiting split (folded in from Insights) */}
+      {verified + awaiting > 0 && (
+        <div style={{ marginTop: 12 }}>
+          <div style={{ display: "flex", height: 12, borderRadius: 999, overflow: "hidden", background: "var(--card2)" }}>
+            <div style={{ width: `${(verified / barTotal) * 100}%`, background: "var(--good)" }} />
+            <div style={{ width: `${(awaiting / barTotal) * 100}%`, background: "var(--marigold)" }} />
+          </div>
+          <div style={{ display: "flex", gap: 12, marginTop: 6, fontWeight: 800, fontSize: 11.5 }}>
+            <span style={{ color: "var(--good)" }}>● {t("p.insights.verified", { n: verified })}</span>
+            <span style={{ color: "var(--marigold-deep)" }}>● {t("p.insights.awaiting", { n: awaiting })}</span>
+          </div>
+        </div>
+      )}
 
       {/* task chips */}
       <div style={{ display: "flex", flexDirection: "column", gap: 7, marginTop: 12 }}>

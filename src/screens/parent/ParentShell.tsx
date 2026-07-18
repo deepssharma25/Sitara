@@ -10,10 +10,9 @@ import { Dashboard } from "./Dashboard";
 import { VerificationQueue } from "./VerificationQueue";
 import { AssignChore } from "./AssignChore";
 import { RewardsManager } from "./RewardsManager";
-import { Insights } from "./Insights";
 import { Settings } from "./Settings";
 
-type Section = "home" | "verify" | "assign" | "rewards" | "insights" | "settings";
+type Section = "home" | "verify" | "assign" | "rewards" | "profile";
 
 export function ParentShell() {
   const [section, setSection] = useState<Section>("home");
@@ -28,8 +27,7 @@ export function ParentShell() {
     { id: "verify", glyph: "check", label: t("p.nav.verify"), ariaLabel: t("p.nav.verify"), badge: awaitingTasks.length || undefined },
     { id: "assign", glyph: "plus", label: t("p.nav.assign"), ariaLabel: t("p.nav.assign") },
     { id: "rewards", glyph: "gift", label: t("p.nav.rewards"), ariaLabel: t("p.nav.rewards"), badge: pendingCoupons || undefined },
-    { id: "insights", glyph: "chart", label: t("p.nav.insights"), ariaLabel: t("p.nav.insights") },
-    { id: "settings", glyph: "sliders", label: t("p.nav.settings"), ariaLabel: t("p.nav.settings") },
+    { id: "profile", glyph: "users", label: t("p.nav.profile"), ariaLabel: t("p.nav.profile") },
   ];
 
   function goAssign(kidId?: string) {
@@ -68,8 +66,6 @@ export function ParentShell() {
           <AssignChore presetKidId={assignKid} onDone={() => setSection("home")} />
         ) : section === "rewards" ? (
           <RewardsManager />
-        ) : section === "insights" ? (
-          <Insights />
         ) : (
           <Settings />
         )}

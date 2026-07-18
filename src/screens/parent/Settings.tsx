@@ -21,7 +21,7 @@ export function Settings() {
 
   return (
     <div style={{ marginTop: 6, maxWidth: 640 }}>
-      <h1 style={{ margin: 0, fontFamily: "'Baloo 2', cursive", fontWeight: 800, fontSize: 26 }}>{t("p.settings.title")}</h1>
+      <h1 style={{ margin: 0, fontFamily: "'Baloo 2', cursive", fontWeight: 800, fontSize: 26 }}>{t("p.nav.profile")}</h1>
 
       <Card title={t("p.settings.household")}>
         <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>

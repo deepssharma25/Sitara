@@ -90,12 +90,13 @@ to `awaiting`; the full star is credited only on adult verification.
 - ✅ **Garden** — a winding "unlock road" of Indian season/festival themes
   (Sprout → Monsoon → Diwali → Holi → Harvest → Himalayan → Starlit Sky),
   unlocked by lifetime stars.
-- ✅ **Full parent console** — Home dashboard (verify banner, family stats,
-  per-child cards), Verification queue (approve credits the full star + can
-  advance the garden; ask-to-redo), Assign (3-step wizard → creates a chore),
-  Rewards manager (approve/return coupons, price steppers, add privilege),
-  Insights (honest derived stats + >1hr nudge), and Settings (members, theme,
-  language, sign out).
+- ✅ **Parent console (5 tabs: Home · Verify · Assign · Rewards · Profile)** —
+  Home is a dashboard folding in the old Insights (greeting, review-to-approve
+  CTA, at-a-glance metric tiles incl. a >1hr avg-wait nudge, per-child cards with
+  a verified/awaiting split, family-favourite chore). Verify (approve credits the
+  full star + can advance the garden; ask-to-redo), Assign (3-step wizard →
+  creates a chore), Rewards (approve/return coupons, price steppers, add
+  privilege), Profile (household members, theme, language, sign out).
 - ✅ **Consistent responsive navigation** — a **left sidebar on web (≥768px)**
   and a **floating bottom nav on mobile**, shared by BOTH the kid and parent
   shells (`ShellLayout`). Layout is token-driven (`--shell/--sbar/--bnav`,
