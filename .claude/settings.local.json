@@ -1,0 +1,32 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm -v)",
+      "Bash(git --version)",
+      "Bash(perl -0pi -e 's/var R = window\\\\.React;/var R = React;/g' src/icons/tara-icons.tsx)",
+      "Bash(perl -0pi -e 's/  window\\\\.TaraIcons = I;/  const TaraIcons = I;/' src/icons/tara-icons.tsx)",
+      "Bash(perl -0pi -e 's/  window\\\\.TaraFX = FX;\\\\n\\\\}\\\\\\)\\\\\\(\\\\\\);/  const TaraFX = FX;\\\\n\\\\n  return { TaraIcons, TaraFX };\\\\n}\\)\\(\\);\\\\n\\\\nexport const { TaraIcons, TaraFX } = SITARA_LIB;\\\\nexport default TaraIcons;/' src/icons/tara-icons.tsx)",
+      "Bash(npm install *)",
+      "Bash(npx tsc *)",
+      "Bash(npx vite *)",
+      "Bash(node ./node_modules/vite/bin/vite.js --port 5173 --host)",
+      "Bash(npm run *)",
+      "Bash(pkill -f \"vite/bin/vite.js\")",
+      "Bash(perl -0pi -e 's/minmax\\\\\\(158px, 1fr\\\\\\)/minmax\\(min\\(100%, 158px\\), 1fr\\)/g' src/screens/kid/RewardShop.tsx)",
+      "Bash(perl -0pi -e 's/minmax\\\\\\(150px, 1fr\\\\\\)/minmax\\(min\\(100%, 150px\\), 1fr\\)/g' src/screens/parent/AssignChore.tsx)",
+      "Bash(node ./node_modules/vite/bin/vite.js --port 5173 --strictPort --host)",
+      "Bash(python3 -)",
+      "Bash(grep -cF 'do $$' supabase/seed.sql)",
+      "Bash(grep -cF 'end $$;' supabase/seed.sql)",
+      "Bash(awk '{print $1}')",
+      "Bash(sed -n '/function arm\\(/,/^  }/p' src/icons/tara-icons.tsx)",
+      "Bash(sed -n '/function legs\\(/,/^  }/p' src/icons/tara-icons.tsx)",
+      "Bash(gh auth *)",
+      "Bash(git ls-remote *)",
+      "Bash(git config *)",
+      "Bash(kill 17305)",
+      "Bash(pkill -f \"vite\")",
+      "Bash(lsof -ti:5173)"
+    ]
+  }
+}
