@@ -1,0 +1,82 @@
+@import "./tokens.css";
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Focus ring is a product rule: 3px solid var(--focus) with offset everywhere. */
+@layer base {
+  :focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 2px;
+  }
+
+  /* No horizontal scroll at any viewport. `clip` doesn't create a scroll
+     container (so sticky headers keep working) and box-sizing keeps padded
+     full-width elements from overflowing. */
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+  html {
+    overflow-x: hidden;
+  }
+  body {
+    overflow-x: clip;
+    max-width: 100%;
+  }
+  #root {
+    max-width: 100%;
+    overflow-x: clip;
+  }
+  img,
+  svg,
+  video,
+  canvas {
+    max-width: 100%;
+  }
+}
+
+/* Utility: hide on very narrow screens (used to trim the top bar on phones). */
+.hide-narrow {
+  display: none;
+}
+@media (min-width: 420px) {
+  .hide-narrow {
+    display: flex;
+  }
+}
+
+/* Chunky primary button: the solid offset "shadow" collapses on press. */
+.chunky:active {
+  transform: translateY(4px);
+  box-shadow: 0 1px 0 var(--btn-deep) !important;
+}
+
+/* App shell: sidebar on web (>=768px), floating bottom nav on mobile.
+   The tokens --shell / --sbar / --bnav flip at the 768px breakpoint. */
+.shell-grid {
+  display: grid;
+  grid-template-columns: var(--shell);
+  align-items: start;
+}
+.shell-main {
+  min-width: 0;
+  padding-bottom: 120px; /* clear the fixed mobile bottom nav */
+}
+@media (min-width: 768px) {
+  .shell-main {
+    padding-bottom: 32px;
+  }
+}
+.shell-sidebar {
+  display: var(--sbar);
+  position: sticky;
+  top: 56px;
+  max-height: calc(100vh - 56px);
+  overflow-y: auto;
+}
+.shell-bottomnav {
+  display: var(--bnav);
+}

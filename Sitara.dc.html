@@ -1,0 +1,2324 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<script src="./icons.js"></script>
+<style>
+  html, body { margin: 0; padding: 0; }
+  body {
+    --bg:#FFF4E3; --bg2:#FAE8CC; --card:#FFFCF5; --card2:#FBEDD6;
+    --ink:#38281A; --ink2:#77614C; --ink3:#A68F76; --line:rgba(122,86,44,.16);
+    --marigold:#FFAD33; --marigold-deep:#D98A0F; --on-marigold:#472A00; --marigold-soft:rgba(255,173,51,.16);
+    --teal:#0E8176; --teal-deep:#0A5F57; --on-teal:#FFFFFF; --teal-soft:rgba(14,129,118,.10); --teal-text:#0E8176;
+    --star:#FFB300; --star-soft:rgba(255,179,0,.15);
+    --good:#2E8F55; --good-soft:rgba(46,158,91,.13);
+    --redo:#C9432B; --redo-soft:rgba(226,92,58,.13);
+    --focus:#8A5CF6; --scrim:rgba(56,35,10,.5);
+    --shadow:0 10px 26px rgba(158,109,39,.13); --shadow-sm:0 4px 12px rgba(158,109,39,.11);
+    --tara-glow:rgba(222,138,19,.3); --stars-op:0; --photo:#EFE0C4;
+    --en:inline; --hi:none;
+    --bnav:flex; --sbar:none; --pad:16px; --grid2:1fr; --grid3:1fr; --shell:1fr;
+  }
+  body.hindi { --en:none; --hi:inline; }
+  body.dark {
+    --bg:#141639; --bg2:#1B1E4B; --card:#20244F; --card2:#2A2E60;
+    --ink:#F2EFFF; --ink2:#BCB9E2; --ink3:#8E8BBE; --line:rgba(170,170,255,.16);
+    --marigold:#FFB44D; --marigold-deep:#A96A02; --on-marigold:#3A2300; --marigold-soft:rgba(255,180,77,.14);
+    --teal:#2FD0BF; --teal-deep:#0F8478; --on-teal:#04312C; --teal-soft:rgba(47,208,191,.13); --teal-text:#4FDCCD;
+    --star:#FFD75E; --star-soft:rgba(255,215,94,.15);
+    --good:#4CC97E; --good-soft:rgba(76,201,126,.15);
+    --redo:#FF8563; --redo-soft:rgba(255,123,87,.15);
+    --focus:#A78BFF; --scrim:rgba(4,5,22,.68);
+    --shadow:0 12px 28px rgba(0,0,0,.42); --shadow-sm:0 4px 14px rgba(0,0,0,.38);
+    --tara-glow:rgba(255,210,90,.55); --stars-op:1; --photo:#2E3263;
+  }
+  body { background:var(--bg); color:var(--ink); font-family:'Nunito',system-ui,sans-serif; font-size:16px; transition:background .35s; -webkit-font-smoothing:antialiased; }
+  a { color:var(--teal-text); font-weight:700; } a:hover { color:var(--marigold-deep); }
+  button { font: inherit; -webkit-tap-highlight-color: transparent; }
+  input { font: inherit; }
+  @keyframes floaty { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-7px); } }
+  @keyframes twinkle { 0%,100% { opacity:.25; transform:scale(.8); } 50% { opacity:1; transform:scale(1.15); } }
+  @keyframes popIn { 0% { transform:scale(.55); opacity:0; } 70% { transform:scale(1.06); } 100% { transform:scale(1); opacity:1; } }
+  @keyframes fadeUp { from { opacity:0; transform:translateY(14px); } to { opacity:1; transform:translateY(0); } }
+  @keyframes wiggle { 0%,100% { transform:rotate(-3deg); } 50% { transform:rotate(3deg); } }
+  @keyframes pulseSoft { 0%,100% { opacity:1; } 50% { opacity:.55; } }
+  @keyframes flashIn { 0% { opacity:1; } 100% { opacity:0; } }
+  @keyframes shake { 0%,100% { transform:translateX(0); } 25% { transform:translateX(-6px); } 60% { transform:translateX(6px); } }
+  @media (min-width: 768px) {
+    body { --bnav:none; --sbar:flex; --pad:24px; --grid2:1fr 1fr; --grid3:1fr 1fr; --shell:232px 1fr; }
+  }
+  @media (min-width: 1024px) {
+    body { --pad:32px; --grid3:1fr 1fr 1fr; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; }
+  }
+</style>
+</helmet>
+
+<!-- ✦ night-sky starfield (visible in dark mode) -->
+<div aria-hidden="true" style="position:fixed; inset:0; pointer-events:none; z-index:0; opacity:var(--stars-op); transition:opacity .5s;">
+  <sc-for list="{{ starDots }}" as="d" hint-placeholder-count="0">
+    <div style="position:absolute; left:{{ d.x }}; top:{{ d.y }}; width:{{ d.s }}; height:{{ d.s }}; border-radius:50%; background:#FFE9A8; box-shadow:0 0 9px 2px rgba(255,220,120,.5); animation:twinkle {{ d.dur }} ease-in-out {{ d.delay }} infinite;"></div>
+  </sc-for>
+</div>
+
+<!-- ✦ demo role switcher -->
+<div data-screen-label="Demo bar" style="position:sticky; top:0; z-index:60; display:flex; align-items:center; gap:8px; padding:9px 14px; background:color-mix(in srgb, var(--bg) 84%, transparent); backdrop-filter:blur(10px); border-bottom:1px solid var(--line); overflow-x:auto;">
+  <div style="display:flex; align-items:center; gap:8px; flex-shrink:0;">
+    <div style="width:32px; height:32px; border-radius:11px; background:var(--marigold); display:grid; place-items:center; color:var(--on-marigold); box-shadow:0 2px 0 var(--marigold-deep);">
+      <x-import component-from-global-scope="TaraIcons.Glyph" from="./icons.js" name="star" size="19" hint-size="19px,19px"></x-import>
+    </div>
+    <div style="display:flex; flex-direction:column; line-height:1;">
+      <span style="font-family:'Baloo 2',cursive; font-weight:800; font-size:18px; letter-spacing:.2px;">Sitara</span>
+      <span style="font-size:10px; font-weight:800; letter-spacing:1.2px; color:var(--ink3); text-transform:uppercase;">demo mode</span>
+    </div>
+  </div>
+  <div style="flex:1;"></div>
+  <div style="display:flex; gap:5px; align-items:center;">
+    <sc-for list="{{ roleTabs }}" as="rt" hint-placeholder-count="4">
+      <button onClick="{{ rt.onSelect }}" style="border:none; cursor:pointer; border-radius:999px; padding:8px 14px; font-family:'Baloo 2',cursive; font-weight:700; font-size:14px; white-space:nowrap; min-height:36px; background:{{ rt.bg }}; color:{{ rt.fg }}; box-shadow:{{ rt.sh }}; transition:transform .15s;" style-active="transform:scale(.94)" style-focus="outline:3px solid var(--focus); outline-offset:2px">{{ rt.label }}</button>
+    </sc-for>
+  </div>
+  <button onClick="{{ onToggleTheme }}" aria-label="Toggle dark mode" style="border:2px solid var(--line); cursor:pointer; width:38px; height:38px; flex-shrink:0; border-radius:50%; background:var(--card); color:var(--ink2); display:grid; place-items:center; transition:transform .15s;" style-hover="color:var(--ink)" style-active="transform:scale(.9)" style-focus="outline:3px solid var(--focus); outline-offset:2px">
+    <x-import component-from-global-scope="TaraIcons.Glyph" from="./icons.js" name="{{ themeGlyph }}" size="19" hint-size="19px,19px"></x-import>
+  </button>
+</div>
+
+<!-- ══════════════ SIGN IN / SIGN UP (mock OTP) ══════════════ -->
+<sc-if value="{{ isAuth }}" hint-placeholder-val="{{ false }}">
+  <div data-screen-label="Sign in" style="position:relative; z-index:1; max-width:430px; margin:0 auto; padding:24px 20px 60px; min-height:calc(100vh - 170px); display:flex; flex-direction:column; justify-content:center;">
+
+    <!-- step 1: phone -->
+    <sc-if value="{{ authIsPhone }}" hint-placeholder-val="{{ true }}">
+      <div style="animation:fadeUp .35s ease both;">
+        <div style="text-align:center;">
+          <div style="display:inline-block; animation:floaty 3s ease-in-out infinite; filter:drop-shadow(0 0 18px var(--tara-glow));">
+            <x-import component-from-global-scope="TaraIcons.Tara" from="./icons.js" mood="happy" size="128" hint-size="128px,128px"></x-import>
+          </div>
+          <h1 style="margin:8px 0 0; font-family:'Baloo 2',cursive; font-weight:800; font-size:34px; line-height:1.08;">Welcome to Sitara</h1>
+          <p style="margin:7px auto 0; max-width:300px; font-weight:700; font-size:15px; color:var(--ink2); line-height:1.45; text-wrap:pretty;">One home. Little quests. Shiny stars for the whole family.</p>
+        </div>
+        <div style="margin-top:20px; background:var(--card); border:2px solid var(--line); border-radius:26px; padding:20px 18px; box-shadow:var(--shadow);">
+          <label for="sitara-phone" style="display:block; font-weight:800; font-size:13px; color:var(--ink2);">Email address</label>
+          <div style="margin-top:8px;">
+            <input id="sitara-phone" type="email" autoCapitalize="none" value="{{ authPhone }}" onChange="{{ onAuthPhone }}" onKeyDown="{{ onPhoneKey }}" placeholder="you@example.com" style="width:100%; box-sizing:border-box; border:2px solid var(--line); border-radius:15px; background:var(--card2); color:var(--ink); padding:13px 14px; font-family:'Baloo 2',cursive; font-weight:800; font-size:18px; outline-color:var(--focus);">
+          </div>
+          <sc-if value="{{ hasAuthError }}" hint-placeholder-val="{{ false }}">
+            <div role="alert" style="display:flex; align-items:flex-start; gap:7px; margin-top:10px; color:var(--redo); font-weight:800; font-size:13.5px; line-height:1.35; animation:shake .3s ease;">
+              <x-import component-from-global-scope="TaraIcons.Glyph" from="./icons.js" name="warn" size="17" hint-size="17px,17px"></x-import>
+              {{ authError }}
+            </div>
+          </sc-if>
+          <button onClick="{{ onSendOtp }}" style="border:none; cursor:pointer; margin-top:14px; width:100%; min-height:56px; border-radius:999px; background:var(--marigold); color:var(--on-marigold); font-family:'Baloo 2',cursive; font-weight:800; font-size:19px; box-shadow:0 5px 0 var(--marigold-deep); transition:transform .15s, box-shadow .15s;" style-active="transform:translateY(4px); box-shadow:0 1px 0 var(--marigold-deep)" style-focus="outline:3px solid var(--focus); outline-offset:3px">{{ sendLabel }}</button>
+          <div style="display:flex; align-items:center; gap:10px; margin:16px 0 12px;">
+            <span style="flex:1; height:2px; background:var(--line);"></span>
+            <span style="font-weight:800; font-size:11.5px; color:var(--ink3); letter-spacing:1px;">TRYING THE DEMO?</span>
+            <span style="flex:1; height:2px; background:var(--line);"></span>
+          </div>
+          <button onClick="{{ onFillDemo }}" style="cursor:pointer; width:100%; min-height:48px; border:2px dashed var(--teal); border-radius:15px; background:var(--teal-soft); color:var(--teal-text); font-family:'Baloo 2',cursive; font-weight:800; font-size:14.5px;" style-active="transform:scale(.98)" style-focus="outline:3px solid var(--focus); outline-offset:2px">Use the demo family's email (deeps@gmail.com)</button>
+          <div style="margin-top:10px; text-align:center; font-weight:700; font-size:12px; color:var(--ink3); line-height:1.45;">Demo email signs into the existing family.<br>Any other email sets up a new one. No password — just a code.</div>
+        </div>
+      </div>
+    </sc-if>
+
+    <!-- step 2: OTP -->
+    <sc-if value="{{ authIsOtp }}" hint-placeholder-val="{{ false }}">
+      <div style="animation:fadeUp .35s ease both;">
+        <div style="text-align:center;">
+          <div style="display:inline-block; animation:floaty 3s ease-in-out infinite; filter:drop-shadow(0 0 18px var(--tara-glow));">
+            <x-import component-from-global-scope="TaraIcons.Tara" from="./icons.js" mood="wait" size="118" hint-size="118px,118px"></x-import>
+          </div>
+          <h1 style="margin:6px 0 0; font-family:'Baloo 2',cursive; font-weight:800; font-size:30px; line-height:1.1;">Enter the code</h1>
+          <p style="margin:6px 0 0; font-weight:700; font-size:14.5px; color:var(--ink2);">Sent to <strong style="color:var(--ink);">{{ authMasked }}</strong></p>
+          <button onClick="{{ onAuthBack }}" style="cursor:pointer; margin-top:7px; min-height:38px; border:none; border-radius:999px; padding:6px 14px; background:transparent; color:var(--teal-text); font-weight:800; font-size:13.5px; text-decoration:underline;" style-active="transform:scale(.96)" style-focus="outline:3px solid var(--focus); outline-offset:2px">Wrong email? Change it</button>
+        </div>
+        <div style="margin-top:16px; background:var(--card); border:2px solid var(--line); border-radius:26px; padding:20px 18px; box-shadow:var(--shadow);">
+          <label for="sitara-otp" style="display:block; text-align:center; font-weight:800; font-size:13px; color:var(--ink2);">4-digit OTP</label>
+          <input id="sitara-otp" type="tel" autoFocus="{{ true }}" value="{{ authOtp }}" onChange="{{ onAuthOtp }}" placeholder="••••" style="display:block; width:200px; margin:10px auto 0; box-sizing:border-box; border:2px solid var(--line); border-radius:18px; background:var(--card2); color:var(--ink); padding:13px 0 13px 14px; font-family:'Baloo 2',cursive; font-weight:800; font-size:32px; letter-spacing:14px; text-align:center; outline-color:var(--focus);">
+          <div style="display:flex; justify-content:center; margin-top:12px;">
+            <span style="display:inline-flex; align-items:center; gap:6px; background:var(--marigold-soft); border-radius:999px; padding:6px 14px; font-weight:800; font-size:12.5px; color:var(--marigold-deep);">✦ Psst — the demo code is 1234</span>
+          </div>
+          <sc-if value="{{ hasAuthError }}" hint-placeholder-val="{{ false }}">
+            <div role="alert" style="display:flex; align-items:flex-start; justify-content:center; gap:7px; margin-top:10px; color:var(--redo); font-weight:800; font-size:13.5px; line-height:1.35; animation:shake .3s ease;">
+              <x-import component-from-global-scope="TaraIcons.Glyph" from="./icons.js" name="warn" size="17" hint-size="17px,17px"></x-import>
+              {{ authError }}
+            </div>
+          </sc-if>
+          <button onClick="{{ onVerifyOtp }}" style="border:none; cursor:pointer; margin-top:14px; width:100%; min-height:56px; border-radius:999px; background:var(--marigold); color:var(--on-marigold); font-family:'Baloo 2',cursive; font-weight:800; font-size:19px; box-shadow:0 5px 0 var(--marigold-deep); transition:transform .15s, box-shadow .15s;" style-active="transform:translateY(4px); box-shadow:0 1px 0 var(--marigold-deep)" style-focus="outline:3px solid var(--focus); outline-offset:3px">{{ verifyLabel }}</button>
+          <button onClick="{{ onResend }}" style="cursor:pointer; margin-top:10px; width:100%; min-height:44px; border:none; border-radius:999px; background:transparent; color:{{ resendFg }}; font-weight:800; font-size:14px;" style-active="transform:scale(.98)" style-focus="outline:3px solid var(--focus); outline-offset:2px">{{ resendLabel }}</button>
+        </div>
+      </div>
+    </sc-if>
+  </div>
+</sc-if>
+
+<!-- ══════════════ KID MODE ══════════════ -->
+<sc-if value="{{ isKid }}" hint-placeholder-val="{{ true }}">
+  <div style="position:relative; z-index:1; max-width:600px; margin:0 auto; padding:16px 16px 130px;">
+
+    <!-- ── Today ── -->
+    <sc-if value="{{ isKidToday }}" hint-placeholder-val="{{ true }}">
+      <div data-screen-label="Kid Today">
+        <div style="display:flex; align-items:center; gap:14px; margin-top:6px;">
+          <div style="width:58px; height:58px; border-radius:50%; background:var(--card2); border:3px solid var(--marigold); display:grid; place-items:center; flex-shrink:0;">
+            <x-import component-from-global-scope="TaraIcons.{{ kidAvatar }}" from="./icons.js" size="46" hint-size="46px,46px"></x-import>
+          </div>
+          <div style="flex:1; min-width:0;">
+            <div style="font-weight:800; font-size:14px; color:var(--ink2);"><span style="display:var(--en)">Namaste!</span><span style="display:var(--hi); font-family:'Baloo 2',cursive;">नमस्ते!</span></div>
+            <h1 style="margin:0; font-family:'Baloo 2',cursive; font-weight:800; font-size:30px; line-height:1.05;">{{ kidName }}</h1>
+          </div>
+          <div style="animation:floaty 3s ease-in-out infinite; filter:drop-shadow(0 0 14px var(--tara-glow));">
+            <x-import component-from-global-scope="TaraIcons.Tara" from="./icons.js" mood="{{ taraTodayMood }}" size="92" hint-size="92px,92px"></x-import>
+          </div>
+        </div>
+
+        <div style="display:flex; gap:10px; margin-top:16px;">
+          <button onClick="{{ onOpenStreak }}" style="border:2px solid var(--line); cursor:pointer; flex:1; min-height:54px; display:flex; align-items:center; gap:9px; background:var(--card); border-radius:18px; padding:8px 14px; box-shadow:var(--shadow-sm); transition:transform .15s;" style-active="transform:scale(.96)" style-focus="outline:3px solid var(--focus); outline-offset:2px">
+            <x-import component-from-global-scope="TaraFX.Flame" from="./icons.js" size="30" hint-size="30px,30px"></x-import>
+            <span style="font-family:'Baloo 2',cursive; font-weight:800; font-size:17px; color:var(--ink);">{{ kidStreak }}<span style="display:var(--en)">-day streak</span><span style="display:var(--hi)"> दिन की लड़ी</span></span>
+            <span style="margin-left:auto; color:var(--ink3); font-weight:800;">›</span>
+          </button>
+          <div style="flex:1; min-height:54px; display:flex; flex-direction:column; justify-content:center; gap:6px; background:var(--card); border:2px solid var(--line); border-radius:18px; padding:8px 14px; box-shadow:var(--shadow-sm);">
+            <div style="display:flex; justify-content:space-between; font-weight:800; font-size:13px; color:var(--ink2);">
+              <span><span style="display:var(--en)">Today</span><span style="display:var(--hi); font-family:'Baloo 2',cursive;">आज</span></span>
+              <span style="color:var(--ink);">{{ todayDone }}/{{ todayTotal }}</span>
+            </div>
+            <div style="height:10px; border-radius:999px; background:var(--card2); overflow:hidden;">
+              <div style="height:100%; width:{{ todayPct }}; border-radius:999px; background:linear-gradient(90deg, var(--marigold), var(--star)); transition:width .6s cubic-bezier(.22,1,.36,1);"></div>
+            </div>
+          </div>
+        </div>
+
+        <sc-if value="{{ allDone }}" hint-placeholder-val="{{ false }}">
+          <div style="margin-top:26px; background:var(--card); border:2px solid var(--line); border-radius:28px; padding:34px 22px; text-align:center; box-shadow:var(--shadow); animation:fadeUp .35s ease both;">
+            <div style="display:inline-block; filter:drop-shadow(0 0 16px var(--tara-glow));">
+              <x-import component-from-global-scope="TaraIcons.Tara" from="./icons.js" mood="sleep" size="130" hint-size="130px,130px"></x-import>
+            </div>
+            <div style="font-family:'Baloo 2',cursive; font-weight:800; font-size:24px; margin-top:10px;"><span style="display:var(--en)">No chores yet — enjoy your day!</span><span style="display:var(--hi)">अभी कोई काम नहीं — मज़े करो!</span></div>
+            <div style="color:var(--ink2); font-weight:700; margin-top:6px;"><span style="display:var(--en)">{{ mascotName }} will call you when a quest arrives.</span><span style="display:var(--hi); font-family:'Baloo 2',cursive;">नया काम आते ही {{ mascotName }} बुला लेगी।</span></div>
+          </div>
+        </sc-if>
+
+        <div style="display:flex; flex-direction:column; gap:12px; margin-top:18px;">
+          <sc-for list="{{ todayTasks }}" as="t" hint-placeholder-count="3">
+            <div style="display:flex; align-items:center; gap:13px; background:var(--card); border:2px solid {{ t.borderCol }}; border-radius:26px; padding:13px; box-shadow:var(--shadow-sm); animation:fadeUp .35s ease both;">
+              <div style="width:76px; height:76px; flex-shrink:0; border-radius:22px; background:var(--card2); display:grid; place-items:center;">
+                <x-import component-from-global-scope="TaraIcons.{{ t.icon }}" from="./icons.js" size="62" hint-size="62px,62px"></x-import>
+              </div>
+              <div style="flex:1; min-width:0; display:flex; flex-direction:column; gap:6px;">
+                <div style="font-family:'Baloo 2',cursive; font-weight:700; font-size:19px; line-height:1.12; color:var(--ink); text-wrap:pretty;">{{ t.title }}</div>
+                <div style="display:flex; align-items:center; gap:7px; flex-wrap:wrap;">
+                  <span style="display:inline-flex; align-items:center; gap:4px; background:var(--star-soft); border-radius:999px; padding:3px 9px; font-weight:800; font-size:13px; color:var(--ink);">
+                    <svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><polygon points="12,2.5 14.9,8.6 21.5,9.4 16.6,14 17.9,20.6 12,17.3 6.1,20.6 7.4,14 2.5,9.4 9.1,8.6" fill="var(--star)"></polygon></svg>
+                    ×{{ t.stars }}
+                  </span>
+                  <sc-if value="{{ t.isAwaiting }}" hint-placeholder-val="{{ false }}">
+                    <span style="display:inline-flex; align-items:center; gap:5px; background:var(--marigold-soft); border-radius:999px; padding:3px 10px; font-weight:800; font-size:12.5px; color:var(--ink2); animation:pulseSoft 2s ease-in-out infinite;"><span style="display:var(--en)">{{ mascotName }} is telling a grown-up…</span><span style="display:var(--hi); font-family:'Baloo 2',cursive;">{{ mascotName }} बड़ों को बता रही है…</span></span>
+                  </sc-if>
+                  <sc-if value="{{ t.isVerified }}" hint-placeholder-val="{{ false }}">
+                    <span style="display:inline-flex; align-items:center; gap:5px; background:var(--good-soft); border-radius:999px; padding:3px 10px; font-weight:800; font-size:12.5px; color:var(--good);">
+                      <svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13 L10 19 L20 6" stroke="var(--good)" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+                      <span style="display:var(--en)">Shabash from {{ t.by }}!</span><span style="display:var(--hi); font-family:'Baloo 2',cursive;">{{ t.by }} ने कहा शाबाश!</span>
+                    </span>
+                  </sc-if>
+                  <sc-if value="{{ t.isRedo }}" hint-placeholder-val="{{ false }}">
+                    <span style="display:inline-flex; align-items:center; gap:5px; background:var(--redo-soft); border-radius:999px; padding:3px 10px; font-weight:800; font-size:12.5px; color:var(--redo);">↺ {{ t.redoNote }}</span>
+                  </sc-if>
+                </div>
+              </div>
+              <sc-if value="{{ t.isPending }}" hint-placeholder-val="{{ true }}">
+                <button onClick="{{ t.onDone }}" style="border:none; cursor:pointer; flex-shrink:0; font-family:'Baloo 2',cursive; font-weight:800; font-size:19px; color:var(--on-marigold); background:var(--marigold); border-radius:22px; padding:12px 18px; min-height:56px; min-width:88px; box-shadow:0 5px 0 var(--marigold-deep); transition:transform .15s, box-shadow .15s;" style-hover="transform:translateY(-1px)" style-active="transform:translateY(4px); box-shadow:0 1px 0 var(--marigold-deep)" style-focus="outline:3px solid var(--focus); outline-offset:3px"><span style="display:var(--en)">Done!</span><span style="display:var(--hi)">हो गया!</span></button>
+              </sc-if>
+              <sc-if value="{{ t.isRedo }}" hint-placeholder-val="{{ false }}">
+                <button onClick="{{ t.onDone }}" style="border:none; cursor:pointer; flex-shrink:0; font-family:'Baloo 2',cursive; font-weight:800; font-size:17px; color:var(--on-teal); background:var(--teal); border-radius:22px; padding:12px 16px; min-height:56px; box-shadow:0 5px 0 var(--teal-deep); transition:transform .15s, box-shadow .15s;" style-active="transform:translateY(4px); box-shadow:0 1px 0 var(--teal-deep)" style-focus="outline:3px solid var(--focus); outline-offset:3px"><span style="display:var(--en)">Again!</span><span style="display:var(--hi)">फिर से!</span></button>
+              </sc-if>
+              <sc-if value="{{ t.isAwaiting }}" hint-placeholder-val="{{ false }}">
+                <div style="flex-shrink:0; display:flex; flex-direction:column; align-items:center; gap:3px; padding:0 6px;" aria-label="Half star earned">
+                  <div style="position:relative; width:34px; height:34px; animation:wiggle 2.6s ease-in-out infinite;">
+                    <svg width="34" height="34" viewBox="0 0 24 24" style="position:absolute; inset:0;" aria-hidden="true"><polygon points="12,2.5 14.9,8.6 21.5,9.4 16.6,14 17.9,20.6 12,17.3 6.1,20.6 7.4,14 2.5,9.4 9.1,8.6" fill="var(--card2)" stroke="var(--ink3)" stroke-width="1.4"></polygon></svg>
+                    <div style="position:absolute; top:0; left:0; bottom:0; width:50%; overflow:hidden;"><svg width="34" height="34" viewBox="0 0 24 24" aria-hidden="true"><polygon points="12,2.5 14.9,8.6 21.5,9.4 16.6,14 17.9,20.6 12,17.3 6.1,20.6 7.4,14 2.5,9.4 9.1,8.6" fill="var(--star)"></polygon></svg></div>
+                  </div>
+                  <span style="font-size:11px; font-weight:800; color:var(--ink3);">½</span>
+                </div>
+              </sc-if>
+              <sc-if value="{{ t.isVerified }}" hint-placeholder-val="{{ false }}">
+                <div style="flex-shrink:0; display:flex; gap:2px; padding:0 4px;">
+                  <sc-for list="{{ t.pips }}" as="pip" hint-placeholder-count="1">
+                    <svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true"><polygon points="12,2.5 14.9,8.6 21.5,9.4 16.6,14 17.9,20.6 12,17.3 6.1,20.6 7.4,14 2.5,9.4 9.1,8.6" fill="var(--star)"></polygon></svg>
+                  </sc-for>
+                </div>
+              </sc-if>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+    </sc-if>
+
+    <!-- ── Star Wallet ── -->
+    <sc-if value="{{ isKidWallet }}" hint-placeholder-val="{{ false }}">
+      <div data-screen-label="Kid Star Wallet" style="animation:fadeUp .3s ease both;">
+        <h1 style="margin:10px 0 0; font-family:'Baloo 2',cursive; font-weight:800; font-size:28px;"><span style="display:var(--en)">Star Wallet</span><span style="display:var(--hi)">सितारों का बटुआ</span></h1>
+        <div style="margin-top:14px; background:var(--card); border:2px solid var(--line); border-radius:28px; padding:24px 20px; text-align:center; box-shadow:var(--shadow);">
+          <div style="display:flex; align-items:center; justify-content:center; gap:16px;">
+            <div style="animation:wiggle 3s ease-in-out infinite; filter:drop-shadow(0 0 16px var(--tara-glow));">
+              <svg width="88" height="88" viewBox="0 0 24 24" aria-hidden="true"><polygon points="12,2.5 14.9,8.6 21.5,9.4 16.6,14 17.9,20.6 12,17.3 6.1,20.6 7.4,14 2.5,9.4 9.1,8.6" fill="var(--star)" stroke="var(--marigold-deep)" stroke-width="0.8"></polygon></svg>
+            </div>
+            <div style="text-align:left;">
+              <div style="font-family:'Baloo 2',cursive; font-weight:800; font-size:64px; line-height:1; animation:popIn .4s cubic-bezier(.34,1.56,.64,1) both;">{{ walletStars }}</div>
+              <div style="font-weight:800; color:var(--ink2); font-size:14px;"><span style="display:var(--en)">stars to spend</span><span style="display:var(--hi); font-family:'Baloo 2',cursive;">खर्च के लिए सितारे</span></div>
+            </div>
+          </div>
+          <div style="display:flex; justify-content:center; gap:8px; flex-wrap:wrap; margin-top:14px;">
+            <span style="background:var(--card2); border-radius:999px; padding:6px 13px; font-weight:800; font-size:13px; color:var(--ink2);"><span style="display:var(--en)">{{ walletLifetime }} earned ever</span><span style="display:var(--hi); font-family:'Baloo 2',cursive;">कुल {{ walletLifetime }} कमाए</span></span>
+            <sc-if value="{{ hasPendingHalves }}" hint-placeholder-val="{{ false }}">
+              <span style="background:var(--marigold-soft); border-radius:999px; padding:6px 13px; font-weight:800; font-size:13px; color:var(--marigold-deep); animation:pulseSoft 2s ease-in-out infinite;"><span style="display:var(--en)">+{{ pendingHalfText }} ✦ on the way</span><span style="display:var(--hi); font-family:'Baloo 2',cursive;">+{{ pendingHalfText }} ✦ रास्ते में</span></span>
+            </sc-if>
+          </div>
+        </div>
+
+        <div style="margin-top:14px; background:var(--card); border:2px solid var(--line); border-radius:26px; padding:18px; box-shadow:var(--shadow-sm);">
+          <div style="display:flex; align-items:center; gap:13px;">
+            <div style="width:64px; height:64px; border-radius:18px; background:var(--card2); display:grid; place-items:center; flex-shrink:0;">
+              <x-import component-from-global-scope="TaraIcons.{{ goalIcon }}" from="./icons.js" size="52" hint-size="52px,52px"></x-import>
+            </div>
+            <div style="flex:1; min-width:0;">
+              <div style="font-size:12px; font-weight:800; letter-spacing:1px; text-transform:uppercase; color:var(--ink3);"><span style="display:var(--en)">My goal</span><span style="display:var(--hi); font-family:'Baloo 2',cursive;">मेरा लक्ष्य</span></div>
+              <div style="font-family:'Baloo 2',cursive; font-weight:800; font-size:18px; line-height:1.15; text-wrap:pretty;">{{ goalTitle }}</div>
+            </div>
+            <div style="font-family:'Baloo 2',cursive; font-weight:800; font-size:17px; color:var(--ink2); flex-shrink:0;">{{ walletStars }}/{{ goalPrice }}</div>
+          </div>
+          <div style="margin-top:12px; height:16px; border-radius:999px; background:var(--card2); overflow:hidden;">
+            <div style="height:100%; width:{{ goalPct }}; border-radius:999px; background:linear-gradient(90deg, var(--marigold), var(--star)); transition:width .6s cubic-bezier(.22,1,.36,1);"></div>
+          </div>
+          <sc-if value="{{ goalReady }}" hint-placeholder-val="{{ false }}">
+            <button onClick="{{ onGoShop }}" style="border:none; cursor:pointer; margin-top:12px; width:100%; font-family:'Baloo 2',cursive; font-weight:800; font-size:18px; color:var(--on-teal); background:var(--teal); border-radius:999px; padding:12px; min-height:52px; box-shadow:0 4px 0 var(--teal-deep); transition:transform .15s, box-shadow .15s;" style-active="transform:translateY(3px); box-shadow:0 1px 0 var(--teal-deep)" style-focus="outline:3px solid var(--focus); outline-offset:3px"><span style="display:var(--en)">You made it! Go get it →</span><span style="display:var(--hi)">हो गया! जाओ ले लो →</span></button>
+          </sc-if>
+          <sc-if value="{{ goalLeft }}" hint-placeholder-val="{{ false }}">
+            <div style="margin-top:9px; font-weight:800; font-size:13.5px; color:var(--ink2); text-align:center;"><span style="display:var(--en)">{{ goalLeft }} ✦ to go — you've got this!</span><span style="display:var(--hi); font-family:'Baloo 2',cursive;">बस {{ goalLeft }} ✦ और — तुम कर लोगे!</span></div>
+          </sc-if>
+        </div>
+
+        <sc-if value="{{ hasCoupons }}" hint-placeholder-val="{{ false }}">
+          <div style="margin-top:18px;">
+            <div style="font-family:'Baloo 2',cursive; font-weight:800; font-size:19px;"><span style="display:var(--en)">My coupons</span><span style="display:var(--hi)">मेरे कूपन</span></div>
+            <div style="display:flex; flex-direction:column; gap:10px; margin-top:9px;">
+              <sc-for list="{{ myCoupons }}" as="cp" hint-placeholder-count="1">
+                <div style="display:flex; align-items:center; gap:12px; border:3px dashed var(--marigold); border-radius:20px; padding:12px 14px; background:var(--marigold-soft); transform:rotate(-0.6deg);">
+                  <x-import component-from-global-scope="TaraIcons.{{ cp.icon }}" from="./icons.js" size="46" hint-size="46px,46px"></x-import>
+                  <div style="flex:1; min-width:0;">
+                    <div style="font-family:'Baloo 2',cursive; font-weight:800; font-size:16px; line-height:1.15;">{{ cp.title }}</div>
+                    <div style="font-family:'Baloo 2',cursive; font-weight:700; font-size:12px; letter-spacing:2.5px; color:var(--marigold-deep);">{{ cp.code }}</div>
+                  </div>
+                  <sc-if value="{{ cp.isPending }}" hint-placeholder-val="{{ true }}">
+                    <span style="flex-shrink:0; background:var(--card); border-radius:999px; padding:5px 11px; font-weight:800; font-size:12px; color:var(--ink2); animation:pulseSoft 2s ease-in-out infinite;"><span style="display:var(--en)">waiting…</span><span style="display:var(--hi); font-family:'Baloo 2',cursive;">इंतज़ार…</span></span>
+                  </sc-if>
+                  <sc-if value="{{ cp.isApproved }}" hint-placeholder-val="{{ false }}">
+                    <span style="flex-shrink:0; background:var(--good-soft); border-radius:999px; padding:5px 11px; font-weight:800; font-size:12px; color:var(--good);"><span style="display:var(--en)">approved ✓</span><span style="display:var(--hi); font-family:'Baloo 2',cursive;">मंज़ूर ✓</span></span>
+                  </sc-if>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+        </sc-if>
+      </div>
+    </sc-if>
+
+    <!-- ── Reward Shop ── -->
+    <sc-if value="{{ isKidShop }}" hint-placeholder-val="{{ false }}">
+      <div data-screen-label="Kid Reward Shop" style="animation:fadeUp .3s ease both;">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:10px;">
+          <h1 style="margin:0; font-family:'Baloo 2',cursive; font-weight:800; font-size:28px;"><span style="display:var(--en)">Reward Shop</span><span style="display:var(--hi)">इनाम की दुकान</span></h1>
+          <span style="display:inline-flex; align-items:center; gap:6px; background:var(--card); border:2px solid var(--line); border-radius:999px; padding:8px 14px; font-family:'Baloo 2',cursive; font-weight:800; font-size:17px; box-shadow:var(--shadow-sm);">
+            <svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><polygon points="12,2.5 14.9,8.6 21.5,9.4 16.6,14 17.9,20.6 12,17.3 6.1,20.6 7.4,14 2.5,9.4 9.1,8.6" fill="var(--star)"></polygon></svg>
+            {{ walletStars }}
+          </span>
+        </div>
+        <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(158px, 1fr)); gap:12px; margin-top:14px;">
+          <sc-for list="{{ shopItems }}" as="it" hint-placeholder-count="5">
+            <div style="position:relative; display:flex; flex-direction:column; align-items:center; gap:8px; background:var(--card); border:2px solid var(--line); border-radius:24px; padding:18px 12px 14px; box-shadow:var(--shadow-sm); text-align:center;">
+              <sc-if value="{{ it.isGoal }}" hint-placeholder-val="{{ false }}">
+                <div style="position:absolute; top:-10px; left:50%; transform:translateX(-50%) rotate(-2deg); background:var(--teal); color:var(--on-teal); border-radius:999px; padding:3px 11px; font-family:'Baloo 2',cursive; font-weight:800; font-size:11.5px; white-space:nowrap;"><span style="display:var(--en)">MY GOAL ✦</span><span style="display:var(--hi)">मेरा लक्ष्य ✦</span></div>
+              </sc-if>
+              <x-import component-from-global-scope="TaraIcons.{{ it.icon }}" from="./icons.js" size="72" hint-size="72px,72px"></x-import>
+              <div style="font-family:'Baloo 2',cursive; font-weight:800; font-size:15.5px; line-height:1.18; min-height:37px; display:grid; place-items:center; text-wrap:pretty;">{{ it.title }}</div>
+              <div style="display:inline-flex; align-items:center; gap:4px; background:var(--star-soft); border-radius:999px; padding:3px 10px; font-weight:800; font-size:13.5px;">
+                <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><polygon points="12,2.5 14.9,8.6 21.5,9.4 16.6,14 17.9,20.6 12,17.3 6.1,20.6 7.4,14 2.5,9.4 9.1,8.6" fill="var(--star)"></polygon></svg>
+                {{ it.price }}
+              </div>
+              <button onClick="{{ it.onRedeem }}" style="border:none; cursor:pointer; width:100%; min-height:46px; font-family:'Baloo 2',cursive; font-weight:800; font-size:15.5px; border-radius:16px; padding:10px 8px; background:{{ it.btnBg }}; color:{{ it.btnFg }}; box-shadow:{{ it.btnSh }}; transition:transform .15s, box-shadow .15s;" style-active="transform:translateY(3px); box-shadow:none" style-focus="outline:3px solid var(--focus); outline-offset:2px">{{ it.btnLabel }}</button>
+              <button onClick="{{ it.onMakeGoal }}" style="cursor:pointer; width:100%; min-height:34px; font-weight:800; font-size:12.5px; border-radius:12px; padding:6px; background:{{ it.goalBg }}; color:{{ it.goalFg }}; border:2px solid {{ it.goalBd }}; transition:transform .15s;" style-active="transform:scale(.96)" style-focus="outline:3px solid var(--focus); outline-offset:2px">{{ it.goalLabel }}</button>
+            </div>
+          </sc-for>
+        </div>
+        <div style="margin-top:16px; text-align:center; font-weight:800; font-size:13px; color:var(--ink3);"><span style="display:var(--en)">Privileges only — stars never buy money things ✦</span><span style="display:var(--hi); font-family:'Baloo 2',cursive;">सिर्फ़ मज़ेदार इनाम — पैसे कभी नहीं ✦</span></div>
+      </div>
+    </sc-if>
+
+    <!-- ── Garden (companion) ── -->
+    <sc-if value="{{ isKidGarden }}" hint-placeholder-val="{{ false }}">
+      <div data-screen-label="Kid Garden" style="animation:fadeUp .3s ease both;">
+        <h1 style="margin:10px 0 0; font-family:'Baloo 2',cursive; font-weight:800; font-size:28px;"><span style="display:var(--en)">My Garden</span><span style="display:var(--hi)">मेरा बगीचा</span></h1>
+        <div style="margin-top:14px; background:var(--card); border:2px solid var(--line); border-radius:28px; padding:26px 20px; text-align:center; box-shadow:var(--shadow);">
+          <div style="display:inline-block; animation:floaty 3.2s ease-in-out infinite; filter:drop-shadow(0 0 18px var(--tara-glow));">
+            <x-import component-from-global-scope="TaraIcons.Companion" from="./icons.js" stage="{{ gardenStage }}" size="170" hint-size="170px,170px"></x-import>
+          </div>
+          <div style="font-family:'Baloo 2',cursive; font-weight:800; font-size:26px; margin-top:8px;">{{ gardenStageName }}</div>
+          <div style="font-weight:800; font-size:13.5px; color:var(--ink2); margin-top:2px;"><span style="display:var(--en)">{{ walletLifetime }} lifetime stars</span><span style="display:var(--hi); font-family:'Baloo 2',cursive;">कुल {{ walletLifetime }} सितारे</span></div>
+          <sc-if value="{{ gardenMax }}" hint-placeholder-val="{{ false }}">
+            <div style="margin-top:14px; background:var(--marigold-soft); border-radius:16px; padding:12px; font-family:'Baloo 2',cursive; font-weight:800; font-size:16px; color:var(--marigold-deep);"><span style="display:var(--en)">Fully grown — a real magic garden! ✦</span><span style="display:var(--hi)">पूरा बड़ा हो गया — जादुई बगीचा! ✦</span></div>
+          </sc-if>
+          <sc-if value="{{ gardenLeft }}" hint-placeholder-val="{{ true }}">
+            <div style="margin-top:14px;">
+              <div style="height:16px; border-radius:999px; background:var(--card2); overflow:hidden;">
+                <div style="height:100%; width:{{ gardenPct }}; border-radius:999px; background:linear-gradient(90deg, #6BC17D, var(--teal)); transition:width .6s cubic-bezier(.22,1,.36,1);"></div>
+              </div>
+              <div style="margin-top:8px; font-weight:800; font-size:14px; color:var(--ink2);"><span style="display:var(--en)">{{ gardenLeft }} ✦ until it becomes a {{ gardenNextName }}!</span><span style="display:var(--hi); font-family:'Baloo 2',cursive;">{{ gardenNextName }} बनने में {{ gardenLeft }} ✦ बाकी!</span></div>
+            </div>
+          </sc-if>
+        </div>
+        <div style="display:grid; grid-template-columns:repeat(4, 1fr); gap:9px; margin-top:14px;">
+          <sc-for list="{{ stagePath }}" as="sp" hint-placeholder-count="4">
+            <div style="display:flex; flex-direction:column; align-items:center; gap:5px; background:{{ sp.bg }}; border:2px solid {{ sp.bd }}; border-radius:18px; padding:10px 4px; opacity:{{ sp.op }};">
+              <x-import component-from-global-scope="TaraIcons.Companion" from="./icons.js" stage="{{ sp.idx }}" size="44" hint-size="44px,44px"></x-import>
+              <div style="font-family:'Baloo 2',cursive; font-weight:700; font-size:11px; text-align:center; line-height:1.1;">{{ sp.name }}</div>
+            </div>
+          </sc-for>
+        </div>
+        <div style="margin-top:14px; display:flex; align-items:center; gap:10px; background:var(--card); border:2px solid var(--line); border-radius:20px; padding:12px 14px; box-shadow:var(--shadow-sm);">
+          <div style="flex-shrink:0; animation:floaty 3s ease-in-out infinite;">
+            <x-import component-from-global-scope="TaraIcons.Tara" from="./icons.js" mood="happy" size="56" hint-size="56px,56px"></x-import>
+          </div>
+          <div style="font-weight:800; font-size:14px; color:var(--ink2); text-wrap:pretty;"><span style="display:var(--en)">"Every 25 stars, your garden grows. Keep going, {{ kidName }}!" — {{ mascotName }}</span><span style="display:var(--hi); font-family:'Baloo 2',cursive;">"हर 25 सितारों पर बगीचा बढ़ता है। लगे रहो, {{ kidName }}!" — {{ mascotName }}</span></div>
+        </div>
+      </div>
+    </sc-if>
+
+    <!-- ── Streak ── -->
+    <sc-if value="{{ isKidStreak }}" hint-placeholder-val="{{ false }}">
+      <div data-screen-label="Kid Streak" style="animation:fadeUp .3s ease both;">
+        <div style="display:flex; align-items:center; gap:10px; margin-top:8px;">
+          <button onClick="{{ onBackToday }}" aria-label="Back to Today" style="border:2px solid var(--line); cursor:pointer; width:44px; height:44px; border-radius:50%; background:var(--card); color:var(--ink2); display:grid; place-items:center;" style-active="transform:scale(.92)" style-focus="outline:3px solid var(--focus); outline-offset:2px">
+            <x-import component-from-global-scope="TaraIcons.Glyph" from="./icons.js" name="back" size="20" hint-size="20px,20px"></x-import>
+          </button>
+          <h1 style="margin:0; font-family:'Baloo 2',cursive; font-weight:800; font-size:28px;"><span style="display:var(--en)">My Streak</span><span style="display:var(--hi)">मेरी लड़ी</span></h1>
+        </div>
+        <div style="margin-top:14px; background:var(--card); border:2px solid var(--line); border-radius:28px; padding:24px 20px; text-align:center; box-shadow:var(--shadow);">
+          <div style="display:inline-block; filter:drop-shadow(0 4px 18px rgba(255,138,77,.45));">
+            <x-import component-from-global-scope="TaraFX.Flame" from="./icons.js" size="120" hint-size="120px,120px"></x-import>
+          </div>
+          <div style="font-family:'Baloo 2',cursive; font-weight:800; font-size:52px; line-height:1; margin-top:4px;">{{ kidStreak }} <span style="font-size:26px;"><span style="display:var(--en)">days</span><span style="display:var(--hi)">दिन</span></span></div>
+          <div style="font-weight:800; color:var(--ink2); margin-top:4px; font-size:14.5px;"><span style="display:var(--en)">Do one chore today to keep the flame alive!</span><span style="display:var(--hi); font-family:'Baloo 2',cursive;">लौ जलाए रखने के लिए आज एक काम करो!</span></div>
+          <div style="display:inline-flex; align-items:center; gap:6px; margin-top:12px; background:var(--marigold-soft); border-radius:999px; padding:6px 14px; font-weight:800; font-size:13px; color:var(--marigold-deep);"><span style="display:var(--en)">Best ever: {{ bestStreak }} days</span><span style="display:var(--hi); font-family:'Baloo 2',cursive;">सबसे लंबी: {{ bestStreak }} दिन</span></div>
+        </div>
+        <div style="margin-top:14px; background:var(--card); border:2px solid var(--line); border-radius:24px; padding:16px; box-shadow:var(--shadow-sm);">
+          <div style="font-family:'Baloo 2',cursive; font-weight:800; font-size:17px;"><span style="display:var(--en)">This week</span><span style="display:var(--hi)">इस हफ़्ते</span></div>
+          <div style="display:grid; grid-template-columns:repeat(7, 1fr); gap:6px; margin-top:12px;">
+            <sc-for list="{{ streakDaysArr }}" as="sd" hint-placeholder-count="7">
+              <div style="display:flex; flex-direction:column; align-items:center; gap:5px;">
+                <div style="width:38px; height:38px; border-radius:50%; background:{{ sd.bg }}; border:3px solid {{ sd.bd }}; display:grid; place-items:center;">
+                  <sc-if value="{{ sd.has }}" hint-placeholder-val="{{ true }}">
+                    <svg width="18" height="18" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 6 C 38 16 50 24 50 40 A 18 18 0 1 1 14 40 C 14 26 26 16 32 6 Z" fill="#FFF3D6"></path></svg>
+                  </sc-if>
+                </div>
+                <span style="font-weight:800; font-size:11px; color:var(--ink3);">{{ sd.label }}</span>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+      </div>
+    </sc-if>
+  </div>
+
+  <!-- kid bottom nav -->
+  <nav aria-label="Kid navigation" style="position:fixed; bottom:14px; left:50%; transform:translateX(-50%); z-index:50; display:flex; gap:4px; background:var(--card); border:2px solid var(--line); border-radius:999px; padding:7px; box-shadow:var(--shadow);">
+    <sc-for list="{{ kidNavItems }}" as="n" hint-placeholder-count="4">
+      <button onClick="{{ n.onSelect }}" aria-label="{{ n.en }}" style="border:none; cursor:pointer; width:70px; min-height:58px; border-radius:999px; background:{{ n.bg }}; color:{{ n.fg }}; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; transition:transform .15s;" style-active="transform:scale(.92)" style-focus="outline:3px solid var(--focus); outline-offset:2px">
+        <x-import component-from-global-scope="TaraIcons.Glyph" from="./icons.js" name="{{ n.glyph }}" size="22" hint-size="22px,22px"></x-import>
+        <span style="font-family:'Baloo 2',cursive; font-weight:700; font-size:11.5px; line-height:1;"><span style="display:var(--en)">{{ n.en }}</span><span style="display:var(--hi)">{{ n.hi }}</span></span>
+      </button>
+    </sc-for>
+  </nav>
+</sc-if>
+
+<!-- ══════════════ DONE FLOW OVERLAY (kid) ══════════════ -->
+<sc-if value="{{ doneActive }}" hint-placeholder-val="{{ false }}">
+  <div data-screen-label="Kid Done Flow" style="position:fixed; inset:0; z-index:200; background:var(--scrim); display:grid; place-items:center; padding:18px;">
+    <div style="position:relative; width:min(440px, 96vw); background:var(--card); border-radius:34px; padding:24px 22px; box-shadow:var(--shadow); animation:popIn .35s cubic-bezier(.34,1.56,.64,1) both;">
+
+      <sc-if value="{{ doneIsCamera }}" hint-placeholder-val="{{ true }}">
+        <div style="display:flex; align-items:center; gap:10px;">
+          <div style="flex:1;">
+            <div style="font-family:'Baloo 2',cursive; font-weight:800; font-size:23px; line-height:1.1;"><span style="display:var(--en)">Snap your finished chore!</span><span style="display:var(--hi)">अपने काम की फोटो लो!</span></div>
+            <div style="color:var(--ink2); font-weight:700; font-size:14px; margin-top:3px;">{{ doneTitle }}</div>
+          </div>
+          <button onClick="{{ onDoneClose }}" aria-label="Cancel" style="border:2px solid var(--line); cursor:pointer; width:42px; height:42px; border-radius:50%; background:var(--card2); color:var(--ink2); display:grid; place-items:center; flex-shrink:0;" style-active="transform:scale(.9)" style-focus="outline:3px solid var(--focus); outline-offset:2px">
+            <x-import component-from-global-scope="TaraIcons.Glyph" from="./icons.js" name="x" size="18" hint-size="18px,18px"></x-import>
+          </button>
+        </div>
+        <div style="margin-top:16px; height:250px; border-radius:26px; border:3px dashed var(--ink3); background:var(--photo); display:grid; place-items:center; position:relative; overflow:hidden;">
+          <div style="animation:floaty 2.6s ease-in-out infinite;">
+            <x-import component-from-global-scope="TaraIcons.{{ doneIcon }}" from="./icons.js" size="120" hint-size="120px,120px"></x-import>
+          </div>
+          <div style="position:absolute; bottom:10px; left:50%; transform:translateX(-50%); background:var(--card); border-radius:999px; padding:4px 14px; font-weight:800; font-size:12px; color:var(--ink2); border:1px solid var(--line);"><span style="display:var(--en)">pretend camera · point at your work</span><span style="display:var(--hi); font-family:'Baloo 2',cursive;">कैमरा · अपने काम पर दिखाओ</span></div>
+        </div>
+        <div style="display:flex; justify-content:center; margin-top:18px;">
+          <button onClick="{{ onSnap }}" aria-label="Take photo" style="border:6px solid var(--marigold); cursor:pointer; width:84px; height:84px; border-radius:50%; background:var(--card); box-shadow:0 5px 0 var(--marigold-deep); display:grid; place-items:center; color:var(--ink2); transition:transform .12s, box-shadow .12s;" style-active="transform:translateY(4px) scale(.96); box-shadow:0 1px 0 var(--marigold-deep)" style-focus="outline:3px solid var(--focus); outline-offset:4px">
+            <x-import component-from-global-scope="TaraIcons.Glyph" from="./icons.js" name="camera" size="34" hint-size="34px,34px"></x-import>
+          </button>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ doneIsFlash }}" hint-placeholder-val="{{ false }}">
+        <div style="height:340px; display:grid; place-items:center;">
+          <div style="transform:rotate(-4deg); background:#FFFDF6; border:1px solid rgba(122,86,44,.25); border-radius:10px; padding:10px 10px 30px; box-shadow:0 14px 30px rgba(56,35,10,.25); animation:popIn .4s cubic-bezier(.34,1.56,.64,1) both;">
+            <div style="width:190px; height:170px; border-radius:6px; background:var(--photo); display:grid; place-items:center;">
+              <x-import component-from-global-scope="TaraIcons.{{ doneIcon }}" from="./icons.js" size="110" hint-size="110px,110px"></x-import>
+            </div>
+            <div style="text-align:center; margin-top:8px; font-family:'Baloo 2',cursive; font-weight:700; color:#77614C; font-size:14px;">click! ✦</div>
+          </div>
+        </div>
+        <div style="position:absolute; inset:0; border-radius:34px; background:#FFFFFF; animation:flashIn .5s ease-out both; pointer-events:none;"></div>
+      </sc-if>
+
+      <sc-if value="{{ doneIsCeleb }}" hint-placeholder-val="{{ false }}">
+        <div style="position:relative; text-align:center; padding:8px 0 2px;">
+          <x-import component-from-global-scope="TaraFX.Burst" from="./icons.js" hint-size="0px,0px"></x-import>
+          <div style="display:inline-block; filter:drop-shadow(0 0 18px var(--tara-glow)); animation:popIn .4s cubic-bezier(.34,1.56,.64,1) both;">
+            <x-import component-from-global-scope="TaraIcons.Tara" from="./icons.js" mood="cheer" size="140" hint-size="140px,140px"></x-import>
+          </div>
+          <div style="display:flex; align-items:center; justify-content:center; gap:8px; margin-top:6px;">
+            <span style="font-family:'Baloo 2',cursive; font-weight:800; font-size:44px; line-height:1;">+½</span>
+            <div style="position:relative; width:44px; height:44px;">
+              <svg width="44" height="44" viewBox="0 0 24 24" style="position:absolute; inset:0;" aria-hidden="true"><polygon points="12,2.5 14.9,8.6 21.5,9.4 16.6,14 17.9,20.6 12,17.3 6.1,20.6 7.4,14 2.5,9.4 9.1,8.6" fill="var(--card2)" stroke="var(--ink3)" stroke-width="1.4"></polygon></svg>
+              <div style="position:absolute; top:0; left:0; bottom:0; width:50%; overflow:hidden;"><svg width="44" height="44" viewBox="0 0 24 24" aria-hidden="true"><polygon points="12,2.5 14.9,8.6 21.5,9.4 16.6,14 17.9,20.6 12,17.3 6.1,20.6 7.4,14 2.5,9.4 9.1,8.6" fill="var(--star)"></polygon></svg></div>
+            </div>
+          </div>
+          <div style="font-family:'Baloo 2',cursive; font-weight:800; font-size:22px; margin-top:8px;"><span style="display:var(--en)">{{ mascotName }} is telling a grown-up!</span><span style="display:var(--hi)">{{ mascotName }} बड़ों को बता रही है!</span></div>
+          <div style="color:var(--ink2); font-weight:700; font-size:14.5px; margin-top:4px;"><span style="display:var(--en)">Your full star lands when they say shabash.</span><span style="display:var(--hi); font-family:'Baloo 2',cursive;">शाबाश मिलते ही पूरा सितारा मिलेगा।</span></div>
+          <button onClick="{{ onDoneFinish }}" style="border:none; cursor:pointer; margin-top:16px; width:100%; font-family:'Baloo 2',cursive; font-weight:800; font-size:21px; color:var(--on-marigold); background:var(--marigold); border-radius:999px; padding:14px; min-height:56px; box-shadow:0 5px 0 var(--marigold-deep); transition:transform .15s, box-shadow .15s;" style-active="transform:translateY(4px); box-shadow:0 1px 0 var(--marigold-deep)" style-focus="outline:3px solid var(--focus); outline-offset:3px"><span style="display:var(--en)">Yay!</span><span style="display:var(--hi)">वाह!</span></button>
+        </div>
+      </sc-if>
+
+    </div>
+  </div>
+</sc-if>
+
+<!-- ══════════════ CELEBRATION OVERLAYS ══════════════ -->
+<sc-if value="{{ celebActive }}" hint-placeholder-val="{{ false }}">
+  <div data-screen-label="Celebration" style="position:fixed; inset:0; z-index:300; background:var(--scrim); display:grid; place-items:center; padding:18px;">
+
+    <sc-if value="{{ celebIsApprove }}" hint-placeholder-val="{{ false }}">
+      <x-import component-from-global-scope="TaraFX.Confetti" from="./icons.js" count="90" hint-size="0px,0px"></x-import>
+      <div style="position:relative; background:var(--card); border-radius:32px; padding:30px 34px; text-align:center; box-shadow:var(--shadow); animation:popIn .35s cubic-bezier(.34,1.56,.64,1) both;">
+        <x-import component-from-global-scope="TaraFX.Burst" from="./icons.js" hint-size="0px,0px"></x-import>
+        <svg width="74" height="74" viewBox="0 0 24 24" style="display:block; margin:0 auto; animation:wiggle 1.4s ease-in-out infinite;" aria-hidden="true"><polygon points="12,2.5 14.9,8.6 21.5,9.4 16.6,14 17.9,20.6 12,17.3 6.1,20.6 7.4,14 2.5,9.4 9.1,8.6" fill="var(--star)" stroke="var(--marigold-deep)" stroke-width="1"></polygon></svg>
+        <div style="font-family:'Baloo 2',cursive; font-weight:800; font-size:30px; margin-top:8px;">{{ celebText }}</div>
+        <div style="color:var(--ink2); font-weight:700; margin-top:2px;">{{ celebSub }}</div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ celebIsLevel }}" hint-placeholder-val="{{ false }}">
+      <div style="position:relative; width:min(430px,96vw); background:var(--card); border-radius:34px; padding:28px 24px; text-align:center; box-shadow:var(--shadow); animation:popIn .4s cubic-bezier(.34,1.56,.64,1) both;">
+        <x-import component-from-global-scope="TaraFX.Burst" from="./icons.js" hint-size="0px,0px"></x-import>
+        <div style="display:flex; align-items:flex-end; justify-content:center; gap:6px;">
+          <div style="animation:popIn .6s .15s cubic-bezier(.34,1.56,.64,1) both;">
+            <x-import component-from-global-scope="TaraIcons.Companion" from="./icons.js" stage="{{ celebStage }}" size="150" hint-size="150px,150px"></x-import>
+          </div>
+          <div style="animation:floaty 2.4s ease-in-out infinite; filter:drop-shadow(0 0 16px var(--tara-glow));">
+            <x-import component-from-global-scope="TaraIcons.Tara" from="./icons.js" mood="cheer" size="90" hint-size="90px,90px"></x-import>
+          </div>
+        </div>
+        <div style="font-family:'Baloo 2',cursive; font-weight:800; font-size:32px; margin-top:8px; color:var(--marigold-deep);"><span style="display:var(--en)">Level up!</span><span style="display:var(--hi)">लेवल अप!</span></div>
+        <div style="font-family:'Baloo 2',cursive; font-weight:700; font-size:19px; margin-top:4px;"><span style="display:var(--en)">{{ celebKidName }}'s garden grew into a {{ celebStageName }}!</span><span style="display:var(--hi)">{{ celebKidName }} का बगीचा बढ़कर {{ celebStageNameHi }} बन गया!</span></div>
+        <button onClick="{{ onCelebClose }}" style="border:none; cursor:pointer; margin-top:18px; width:100%; font-family:'Baloo 2',cursive; font-weight:800; font-size:20px; color:var(--on-marigold); background:var(--marigold); border-radius:999px; padding:13px; min-height:54px; box-shadow:0 5px 0 var(--marigold-deep); transition:transform .15s, box-shadow .15s;" style-active="transform:translateY(4px); box-shadow:0 1px 0 var(--marigold-deep)" style-focus="outline:3px solid var(--focus); outline-offset:3px"><span style="display:var(--en)">Whoa!</span><span style="display:var(--hi)">वाह!</span></button>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ celebIsFamily }}" hint-placeholder-val="{{ false }}">
+      <x-import component-from-global-scope="TaraFX.Confetti" from="./icons.js" count="150" hint-size="0px,0px"></x-import>
+      <div style="position:relative; width:min(460px,96vw); background:var(--card); border-radius:34px; padding:30px 24px; text-align:center; box-shadow:var(--shadow); animation:popIn .4s cubic-bezier(.34,1.56,.64,1) both;">
+        <div style="display:flex; justify-content:center; gap:6px;">
+          <sc-for list="{{ celebFamily }}" as="fa" hint-placeholder-count="4">
+            <div style="width:58px; height:58px; border-radius:50%; background:var(--card2); border:2.5px solid var(--marigold); display:grid; place-items:center; animation:popIn .5s {{ fa.delay }} cubic-bezier(.34,1.56,.64,1) both;">
+              <x-import component-from-global-scope="TaraIcons.{{ fa.icon }}" from="./icons.js" size="44" hint-size="44px,44px"></x-import>
+            </div>
+          </sc-for>
+        </div>
+        <div style="display:inline-block; margin-top:10px; filter:drop-shadow(0 0 18px var(--tara-glow)); animation:floaty 2.4s ease-in-out infinite;">
+          <x-import component-from-global-scope="TaraIcons.Tara" from="./icons.js" mood="cheer" size="110" hint-size="110px,110px"></x-import>
+        </div>
+        <div style="font-family:'Baloo 2',cursive; font-weight:800; font-size:30px; margin-top:6px; color:var(--marigold-deep);"><span style="display:var(--en)">Family goal smashed!</span><span style="display:var(--hi)">परिवार का लक्ष्य पूरा!</span></div>
+        <div style="font-weight:800; font-size:17px; color:var(--ink2); margin-top:4px;"><span style="display:var(--en)">{{ weekStars }} stars together this week. High-five, everyone!</span><span style="display:var(--hi); font-family:'Baloo 2',cursive;">इस हफ़्ते साथ मिलकर {{ weekStars }} सितारे। हाई-फाइव!</span></div>
+        <button onClick="{{ onCelebClose }}" style="border:none; cursor:pointer; margin-top:18px; width:100%; font-family:'Baloo 2',cursive; font-weight:800; font-size:20px; color:var(--on-teal); background:var(--teal); border-radius:999px; padding:13px; min-height:54px; box-shadow:0 5px 0 var(--teal-deep); transition:transform .15s, box-shadow .15s;" style-active="transform:translateY(4px); box-shadow:0 1px 0 var(--teal-deep)" style-focus="outline:3px solid var(--focus); outline-offset:3px"><span style="display:var(--en)">High-five! ✋</span><span style="display:var(--hi)">हाई-फाइव! ✋</span></button>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ celebIsCoupon }}" hint-placeholder-val="{{ false }}">
+      <div style="position:relative; width:min(420px,96vw); animation:popIn .4s cubic-bezier(.34,1.56,.64,1) both;">
+        <div style="background:var(--card); border-radius:30px; padding:24px 22px; text-align:center; box-shadow:var(--shadow);">
+          <div style="font-family:'Baloo 2',cursive; font-weight:800; font-size:24px;"><span style="display:var(--en)">Coupon created!</span><span style="display:var(--hi)">कूपन बन गया!</span></div>
+          <div style="margin-top:14px; border:3px dashed var(--marigold); border-radius:20px; padding:18px 14px; background:var(--marigold-soft); transform:rotate(-1.5deg);">
+            <x-import component-from-global-scope="TaraIcons.{{ celebRewardIcon }}" from="./icons.js" size="76" hint-size="76px,76px"></x-import>
+            <div style="font-family:'Baloo 2',cursive; font-weight:800; font-size:20px; margin-top:6px;">{{ celebRewardTitle }}</div>
+            <div style="font-family:'Baloo 2',cursive; font-weight:800; font-size:15px; letter-spacing:3px; color:var(--marigold-deep); margin-top:6px;">{{ celebCode }}</div>
+          </div>
+          <div style="display:inline-flex; align-items:center; gap:8px; margin-top:14px; background:var(--card2); border-radius:999px; padding:7px 14px; font-weight:800; font-size:13.5px; color:var(--ink2); animation:pulseSoft 2s ease-in-out infinite;">
+            <x-import component-from-global-scope="TaraIcons.Glyph" from="./icons.js" name="clock" size="16" hint-size="16px,16px"></x-import>
+            <span style="display:var(--en)">Waiting for a grown-up to approve</span><span style="display:var(--hi); font-family:'Baloo 2',cursive;">बड़ों की मंज़ूरी का इंतज़ार</span>
+          </div>
+          <button onClick="{{ onCelebClose }}" style="border:none; cursor:pointer; margin-top:16px; width:100%; font-family:'Baloo 2',cursive; font-weight:800; font-size:20px; color:var(--on-marigold); background:var(--marigold); border-radius:999px; padding:13px; min-height:54px; box-shadow:0 5px 0 var(--marigold-deep); transition:transform .15s, box-shadow .15s;" style-active="transform:translateY(4px); box-shadow:0 1px 0 var(--marigold-deep)" style-focus="outline:3px solid var(--focus); outline-offset:3px"><span style="display:var(--en)">Got it!</span><span style="display:var(--hi)">ठीक है!</span></button>
+        </div>
+      </div>
+    </sc-if>
+
+  </div>
+</sc-if>
+
+<!-- toast -->
+<sc-if value="{{ toastShow }}" hint-placeholder-val="{{ false }}">
+  <div role="status" style="position:fixed; top:64px; left:50%; transform:translateX(-50%); z-index:400; background:var(--ink); color:var(--bg); padding:10px 20px; border-radius:999px; font-family:'Baloo 2',cursive; font-weight:700; font-size:15px; box-shadow:var(--shadow); animation:fadeUp .25s ease both; max-width:88vw; text-align:center;">{{ toastMsg }}</div>
+</sc-if>
+
+
+
+<!-- ══════════════ SHOP CONFIRM (kid) ══════════════ -->
+<sc-if value="{{ shopConfirmActive }}" hint-placeholder-val="{{ false }}">
+  <div data-screen-label="Redeem Confirm" style="position:fixed; inset:0; z-index:250; background:var(--scrim); display:grid; place-items:center; padding:18px;">
+    <div style="width:min(380px,94vw); background:var(--card); border-radius:30px; padding:24px 20px; text-align:center; box-shadow:var(--shadow); animation:popIn .3s cubic-bezier(.34,1.56,.64,1) both;">
+      <x-import component-from-global-scope="TaraIcons.{{ confirmIcon }}" from="./icons.js" size="84" hint-size="84px,84px"></x-import>
+      <div style="font-family:'Baloo 2',cursive; font-weight:800; font-size:22px; margin-top:8px; line-height:1.15;">{{ confirmTitle }}</div>
+      <div style="display:inline-flex; align-items:center; gap:5px; margin-top:8px; background:var(--star-soft); border-radius:999px; padding:5px 13px; font-weight:800; font-size:15px;">
+        <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><polygon points="12,2.5 14.9,8.6 21.5,9.4 16.6,14 17.9,20.6 12,17.3 6.1,20.6 7.4,14 2.5,9.4 9.1,8.6" fill="var(--star)"></polygon></svg>
+        {{ confirmPrice }} <span style="display:var(--en)">stars</span><span style="display:var(--hi); font-family:'Baloo 2',cursive;">सितारे</span>
+      </div>
+      <div style="font-weight:800; font-size:14px; color:var(--ink2); margin-top:8px;"><span style="display:var(--en)">Trade your stars for this treat?</span><span style="display:var(--hi); font-family:'Baloo 2',cursive;">इस इनाम के लिए सितारे दोगे?</span></div>
+      <div style="display:flex; gap:10px; margin-top:16px;">
+        <button onClick="{{ onCancelRedeem }}" style="cursor:pointer; flex:1; min-height:52px; font-family:'Baloo 2',cursive; font-weight:800; font-size:17px; border-radius:16px; background:var(--card2); color:var(--ink2); border:2px solid var(--line); transition:transform .15s;" style-active="transform:scale(.96)" style-focus="outline:3px solid var(--focus); outline-offset:2px"><span style="display:var(--en)">Not yet</span><span style="display:var(--hi)">अभी नहीं</span></button>
+        <button onClick="{{ onConfirmRedeem }}" style="border:none; cursor:pointer; flex:1.4; min-height:52px; font-family:'Baloo 2',cursive; font-weight:800; font-size:17px; border-radius:16px; background:var(--marigold); color:var(--on-marigold); box-shadow:0 4px 0 var(--marigold-deep); transition:transform .15s, box-shadow .15s;" style-active="transform:translateY(3px); box-shadow:0 1px 0 var(--marigold-deep)" style-focus="outline:3px solid var(--focus); outline-offset:2px"><span style="display:var(--en)">Yes! Redeem ✦</span><span style="display:var(--hi)">हाँ! लो ✦</span></button>
+      </div>
+    </div>
+  </div>
+</sc-if>
+
+<!-- ══════════════ REDO DIALOG (verifier/parent) ══════════════ -->
+<sc-if value="{{ redoActive }}" hint-placeholder-val="{{ false }}">
+  <div data-screen-label="Redo Dialog" style="position:fixed; inset:0; z-index:260; background:var(--scrim); display:grid; place-items:center; padding:18px;">
+    <div style="width:min(420px,94vw); background:var(--card); border-radius:28px; padding:22px 20px; box-shadow:var(--shadow); animation:popIn .3s cubic-bezier(.34,1.56,.64,1) both;">
+      <div style="font-family:'Baloo 2',cursive; font-weight:800; font-size:23px; text-align:center;">Ask to redo <span style="color:var(--ink2); font-size:19px;">· फिर से</span></div>
+      <div style="font-weight:700; font-size:14px; color:var(--ink2); text-align:center; margin-top:4px;">Pick a friendly note — no scolding here ✦</div>
+      <div style="display:flex; flex-direction:column; gap:9px; margin-top:16px;">
+        <sc-for list="{{ redoReasons }}" as="rr" hint-placeholder-count="3">
+          <button onClick="{{ rr.onPick }}" style="cursor:pointer; min-height:58px; border:2px solid var(--line); border-radius:18px; background:var(--card2); padding:10px 16px; text-align:left; transition:transform .15s, border-color .15s;" style-hover="border-color:var(--redo)" style-active="transform:scale(.97)" style-focus="outline:3px solid var(--focus); outline-offset:2px">
+            <div style="font-family:'Baloo 2',cursive; font-weight:800; font-size:16.5px; color:var(--ink);">{{ rr.en }}</div>
+            <div style="font-family:'Baloo 2',cursive; font-weight:700; font-size:14px; color:var(--ink2);">{{ rr.hi }}</div>
+          </button>
+        </sc-for>
+      </div>
+      <button onClick="{{ onRedoCancel }}" style="cursor:pointer; margin-top:12px; width:100%; min-height:48px; font-family:'Baloo 2',cursive; font-weight:800; font-size:16px; border-radius:16px; background:transparent; color:var(--ink2); border:2px solid var(--line); transition:transform .15s;" style-active="transform:scale(.97)" style-focus="outline:3px solid var(--focus); outline-offset:2px">Cancel · रहने दो</button>
+    </div>
+  </div>
+</sc-if>
+
+<!-- ══════════════ VERIFIER MODE (Dadi / didi) ══════════════ -->
+<sc-if value="{{ isVerifier }}" hint-placeholder-val="{{ false }}">
+  <div data-screen-label="Verifier" style="position:relative; z-index:1; max-width:560px; margin:0 auto; padding:18px 16px 60px;">
+    <h1 style="margin:6px 0 0; font-family:'Baloo 2',cursive; font-weight:800; font-size:32px; line-height:1.1;">Check the work <span style="display:block; font-size:24px; color:var(--ink2);">काम देखिए</span></h1>
+
+    <div style="display:flex; align-items:center; gap:9px; margin-top:14px;">
+      <span style="font-weight:800; font-size:15px; color:var(--ink2);">I am · मैं हूँ</span>
+      <sc-for list="{{ verifierChips }}" as="vc" hint-placeholder-count="2">
+        <button onClick="{{ vc.onPick }}" style="cursor:pointer; min-height:52px; border-radius:999px; padding:10px 20px; font-family:'Baloo 2',cursive; font-weight:800; font-size:18px; background:{{ vc.bg }}; color:{{ vc.fg }}; border:3px solid {{ vc.bd }}; transition:transform .15s;" style-active="transform:scale(.95)" style-focus="outline:3px solid var(--focus); outline-offset:2px">{{ vc.name }}</button>
+      </sc-for>
+    </div>
+
+    <sc-if value="{{ vEmpty }}" hint-placeholder-val="{{ false }}">
+      <div style="margin-top:24px; background:var(--card); border:2px solid var(--line); border-radius:28px; padding:36px 22px; text-align:center; box-shadow:var(--shadow);">
+        <div style="display:inline-block; filter:drop-shadow(0 0 16px var(--tara-glow));">
+          <x-import component-from-global-scope="TaraIcons.Tara" from="./icons.js" mood="sleep" size="130" hint-size="130px,130px"></x-import>
+        </div>
+        <div style="font-family:'Baloo 2',cursive; font-weight:800; font-size:26px; margin-top:10px;">All checked!</div>
+        <div style="font-family:'Baloo 2',cursive; font-weight:700; font-size:22px; color:var(--ink2);">सब हो गया!</div>
+      </div>
+    </sc-if>
+
+    <div style="display:flex; flex-direction:column; gap:16px; margin-top:18px;">
+      <sc-for list="{{ vQueue }}" as="v" hint-placeholder-count="2">
+        <div style="background:var(--card); border:2px solid var(--line); border-radius:28px; padding:16px; box-shadow:var(--shadow); animation:fadeUp .35s ease both;">
+          <div style="display:flex; align-items:center; gap:11px;">
+            <div style="width:52px; height:52px; border-radius:50%; background:var(--card2); border:2.5px solid var(--marigold); display:grid; place-items:center; flex-shrink:0;">
+              <x-import component-from-global-scope="TaraIcons.{{ v.kidAvatar }}" from="./icons.js" size="40" hint-size="40px,40px"></x-import>
+            </div>
+            <div style="flex:1; min-width:0;">
+              <div style="font-family:'Baloo 2',cursive; font-weight:800; font-size:21px;">{{ v.kidName }}</div>
+              <div style="font-weight:800; font-size:14px; color:var(--ink3);">{{ v.ago }}</div>
+            </div>
+            <span style="display:inline-flex; align-items:center; gap:4px; background:var(--star-soft); border-radius:999px; padding:6px 13px; font-family:'Baloo 2',cursive; font-weight:800; font-size:17px; flex-shrink:0;">
+              <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><polygon points="12,2.5 14.9,8.6 21.5,9.4 16.6,14 17.9,20.6 12,17.3 6.1,20.6 7.4,14 2.5,9.4 9.1,8.6" fill="var(--star)"></polygon></svg>
+              ×{{ v.stars }}
+            </span>
+          </div>
+          <div style="margin-top:12px; height:190px; border-radius:20px; background:var(--photo); display:grid; place-items:center; position:relative;">
+            <x-import component-from-global-scope="TaraIcons.{{ v.icon }}" from="./icons.js" size="120" hint-size="120px,120px"></x-import>
+            <span style="position:absolute; top:10px; right:12px; background:var(--card); border-radius:999px; padding:4px 12px; font-weight:800; font-size:12.5px; color:var(--ink3); border:1px solid var(--line);">photo · फोटो</span>
+          </div>
+          <div style="margin-top:12px;">
+            <div style="font-family:'Baloo 2',cursive; font-weight:800; font-size:25px; line-height:1.12; text-wrap:pretty;">{{ v.title }}</div>
+            <div style="font-family:'Baloo 2',cursive; font-weight:700; font-size:21px; line-height:1.15; color:var(--ink2);">{{ v.titleHi }}</div>
+          </div>
+          <div style="display:flex; gap:11px; margin-top:14px;">
+            <button onClick="{{ v.onApprove }}" style="border:none; cursor:pointer; flex:1.35; min-height:72px; border-radius:22px; background:var(--teal); color:var(--on-teal); font-family:'Baloo 2',cursive; font-weight:800; font-size:23px; line-height:1.1; box-shadow:0 6px 0 var(--teal-deep); transition:transform .15s, box-shadow .15s;" style-active="transform:translateY(5px); box-shadow:0 1px 0 var(--teal-deep)" style-focus="outline:3px solid var(--focus); outline-offset:3px">✓ Approve<span style="display:block; font-size:19px;">ठीक है</span></button>
+            <button onClick="{{ v.onRedo }}" style="cursor:pointer; flex:1; min-height:72px; border-radius:22px; background:var(--redo-soft); color:var(--redo); border:3px solid var(--redo); font-family:'Baloo 2',cursive; font-weight:800; font-size:21px; line-height:1.1; transition:transform .15s;" style-active="transform:scale(.96)" style-focus="outline:3px solid var(--focus); outline-offset:3px">↺ Redo<span style="display:block; font-size:18px;">फिर से</span></button>
+          </div>
+        </div>
+      </sc-for>
+    </div>
+  </div>
+</sc-if>
+
+<!-- ══════════════ PARENT MODE ══════════════ -->
+<sc-if value="{{ isParent }}" hint-placeholder-val="{{ false }}">
+  <div style="position:relative; z-index:1; display:grid; grid-template-columns:var(--shell); max-width:1240px; margin:0 auto;">
+
+    <!-- sidebar (≥768px) -->
+    <aside style="display:var(--sbar); flex-direction:column; gap:5px; padding:20px 14px; border-right:1px solid var(--line); position:sticky; top:57px; height:calc(100vh - 57px); box-sizing:border-box;">
+      <sc-for list="{{ parentNavItems }}" as="n" hint-placeholder-count="6">
+        <button onClick="{{ n.onSelect }}" style="border:none; cursor:pointer; display:flex; align-items:center; gap:11px; padding:12px 14px; border-radius:15px; background:{{ n.bg }}; color:{{ n.fg }}; font-family:'Baloo 2',cursive; font-weight:700; font-size:15.5px; text-align:left; transition:transform .15s;" style-hover="transform:translateX(2px)" style-active="transform:scale(.97)" style-focus="outline:3px solid var(--focus); outline-offset:2px">
+          <x-import component-from-global-scope="TaraIcons.Glyph" from="./icons.js" name="{{ n.glyph }}" size="20" hint-size="20px,20px"></x-import>
+          <span style="flex:1;">{{ n.label }}</span>
+          <sc-if value="{{ n.hasBadge }}" hint-placeholder-val="{{ false }}">
+            <span style="background:var(--redo); color:#FFF8F0; border-radius:999px; min-width:22px; height:22px; display:grid; place-items:center; font-size:12.5px; font-weight:800; font-family:'Nunito',sans-serif;">{{ n.badge }}</span>
+          </sc-if>
+        </button>
+      </sc-for>
+      <div style="margin-top:auto; display:flex; align-items:center; gap:9px; padding:10px 12px; background:var(--card); border:2px solid var(--line); border-radius:16px;">
+        <div style="animation:floaty 3.4s ease-in-out infinite;">
+          <x-import component-from-global-scope="TaraIcons.Tara" from="./icons.js" mood="happy" size="42" hint-size="42px,42px"></x-import>
+        </div>
+        <div style="font-weight:800; font-size:12px; color:var(--ink2); line-height:1.3;">Verify within an hour — kids feel it instantly ✦</div>
+      </div>
+    </aside>
+
+    <!-- main -->
+    <main style="min-width:0; padding:var(--pad); padding-bottom:110px; max-width:980px; width:100%; box-sizing:border-box; justify-self:center;">
+
+      <!-- ── Dashboard ── -->
+      <sc-if value="{{ isParentHome }}" hint-placeholder-val="{{ true }}">
+        <div data-screen-label="Parent Dashboard" style="animation:fadeUp .3s ease both;">
+          <h1 style="margin:4px 0 0; font-family:'Baloo 2',cursive; font-weight:800; font-size:29px;">Namaste, {{ parentName }} 🙏</h1>
+          <div style="font-weight:700; color:var(--ink2); margin-top:2px;">Here's how the house is humming today.</div>
+
+          <sc-if value="{{ hasQueue }}" hint-placeholder-val="{{ true }}">
+            <button onClick="{{ onGoVerify }}" style="border:none; cursor:pointer; margin-top:16px; width:100%; display:flex; align-items:center; gap:13px; background:var(--marigold); color:var(--on-marigold); border-radius:22px; padding:14px 18px; box-shadow:0 5px 0 var(--marigold-deep); text-align:left; transition:transform .15s, box-shadow .15s;" style-hover="transform:translateY(-1px)" style-active="transform:translateY(4px); box-shadow:0 1px 0 var(--marigold-deep)" style-focus="outline:3px solid var(--focus); outline-offset:3px">
+              <span style="background:rgba(255,255,255,.55); border-radius:14px; width:44px; height:44px; display:grid; place-items:center; font-family:'Baloo 2',cursive; font-weight:800; font-size:21px; flex-shrink:0;">{{ queueCount }}</span>
+              <span style="flex:1; min-width:0;">
+                <span style="display:block; font-family:'Baloo 2',cursive; font-weight:800; font-size:18px;">Chores waiting for your shabash</span>
+                <span style="display:block; font-weight:700; font-size:13.5px; opacity:.85;">Kids only get half a star until someone checks</span>
+              </span>
+              <span style="font-family:'Baloo 2',cursive; font-weight:800; font-size:22px;">→</span>
+            </button>
+          </sc-if>
+
+          <div style="display:grid; grid-template-columns:var(--grid2); gap:12px; margin-top:14px;">
+            <div style="display:flex; align-items:center; gap:13px; background:var(--card); border:2px solid var(--line); border-radius:22px; padding:15px 17px; box-shadow:var(--shadow-sm);">
+              <x-import component-from-global-scope="TaraFX.Flame" from="./icons.js" size="46" hint-size="46px,46px"></x-import>
+              <div>
+                <div style="font-family:'Baloo 2',cursive; font-weight:800; font-size:23px; line-height:1;">{{ familyStreak }} days</div>
+                <div style="font-weight:800; font-size:13px; color:var(--ink2);">family streak — every kid did something</div>
+              </div>
+            </div>
+            <div style="background:var(--card); border:2px solid var(--line); border-radius:22px; padding:15px 17px; box-shadow:var(--shadow-sm);">
+              <div style="display:flex; justify-content:space-between; align-items:baseline;">
+                <span style="font-weight:800; font-size:13px; color:var(--ink2);">weekly family goal</span>
+                <span style="font-family:'Baloo 2',cursive; font-weight:800; font-size:19px;">{{ weekStars }}<span style="color:var(--ink3); font-size:15px;">/{{ weekGoalVal }} ✦</span></span>
+              </div>
+              <div style="margin-top:9px; height:13px; border-radius:999px; background:var(--card2); overflow:hidden;">
+                <div style="height:100%; width:{{ weekPct }}; border-radius:999px; background:linear-gradient(90deg, var(--teal), #6BC17D); transition:width .6s cubic-bezier(.22,1,.36,1);"></div>
+              </div>
+              <sc-if value="{{ weekGoalMet }}" hint-placeholder-val="{{ false }}">
+                <div style="margin-top:7px; font-weight:800; font-size:12.5px; color:var(--good);">Goal met — celebration unlocked! 🎉</div>
+              </sc-if>
+            </div>
+          </div>
+
+          <div style="display:grid; grid-template-columns:var(--grid2); gap:14px; margin-top:16px;">
+            <sc-for list="{{ dashKids }}" as="k" hint-placeholder-count="2">
+              <div style="background:var(--card); border:2px solid var(--line); border-radius:26px; padding:17px; box-shadow:var(--shadow-sm);">
+                <div style="display:flex; align-items:center; gap:11px;">
+                  <div style="width:50px; height:50px; border-radius:50%; background:var(--card2); border:2.5px solid var(--marigold); display:grid; place-items:center; flex-shrink:0;">
+                    <x-import component-from-global-scope="TaraIcons.{{ k.avatar }}" from="./icons.js" size="38" hint-size="38px,38px"></x-import>
+                  </div>
+                  <div style="flex:1; min-width:0;">
+                    <div style="font-family:'Baloo 2',cursive; font-weight:800; font-size:19px;">{{ k.name }} <span style="font-size:13px; color:var(--ink3); font-weight:700;">· {{ k.age }} yrs</span></div>
+                    <div style="display:flex; gap:6px; margin-top:2px;">
+                      <span style="background:var(--star-soft); border-radius:999px; padding:2px 9px; font-weight:800; font-size:12px;">{{ k.stars }} ✦</span>
+                      <span style="background:var(--redo-soft); border-radius:999px; padding:2px 9px; font-weight:800; font-size:12px; color:var(--redo);">🔥 {{ k.streak }}</span>
+                    </div>
+                  </div>
+                  <span style="font-family:'Baloo 2',cursive; font-weight:800; font-size:15px; color:var(--ink2); flex-shrink:0;">{{ k.doneCount }}/{{ k.totalCount }}</span>
+                </div>
+                <div style="margin-top:11px; height:10px; border-radius:999px; background:var(--card2); overflow:hidden;">
+                  <div style="height:100%; width:{{ k.pct }}; border-radius:999px; background:linear-gradient(90deg, var(--marigold), var(--star)); transition:width .6s cubic-bezier(.22,1,.36,1);"></div>
+                </div>
+                <div style="display:flex; flex-direction:column; gap:7px; margin-top:12px;">
+                  <sc-for list="{{ k.tasks }}" as="t" hint-placeholder-count="3">
+                    <div style="display:flex; align-items:center; gap:9px; background:var(--card2); border-radius:15px; padding:7px 10px;">
+                      <x-import component-from-global-scope="TaraIcons.{{ t.icon }}" from="./icons.js" size="32" hint-size="32px,32px"></x-import>
+                      <span style="flex:1; min-width:0; font-weight:800; font-size:13.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">{{ t.title }}</span>
+                      <span style="font-weight:800; font-size:11.5px; color:var(--ink3); flex-shrink:0;">{{ t.stars }}✦</span>
+                      <span style="flex-shrink:0; background:{{ t.chipBg }}; color:{{ t.chipCol }}; border-radius:999px; padding:3px 9px; font-weight:800; font-size:11.5px; white-space:nowrap;">{{ t.chip }}</span>
+                    </div>
+                  </sc-for>
+                </div>
+                <button onClick="{{ k.onAssign }}" style="cursor:pointer; margin-top:12px; width:100%; min-height:44px; border:2px dashed var(--line); border-radius:15px; background:transparent; color:var(--teal-text); font-family:'Baloo 2',cursive; font-weight:800; font-size:14.5px; transition:transform .15s, border-color .15s;" style-hover="border-color:var(--teal)" style-active="transform:scale(.97)" style-focus="outline:3px solid var(--focus); outline-offset:2px">+ Assign a chore</button>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+      </sc-if>
+
+      <!-- ── Assign ── -->
+      <sc-if value="{{ isParentAssign }}" hint-placeholder-val="{{ false }}">
+        <div data-screen-label="Parent Assign" style="animation:fadeUp .3s ease both; max-width:720px;">
+          <h1 style="margin:4px 0 0; font-family:'Baloo 2',cursive; font-weight:800; font-size:28px;">Assign a chore</h1>
+          <div style="display:flex; align-items:center; gap:7px; margin-top:10px; font-weight:800; font-size:13px; color:var(--ink3);">
+            <span style="color:var(--marigold-deep);">① Kid</span><span>—</span><span>② Chore</span><span>—</span><span>③ Details</span>
+            <span style="margin-left:auto; background:var(--card2); border-radius:999px; padding:4px 12px;">step {{ assignStep }} of 3</span>
+          </div>
+
+          <sc-if value="{{ assignIs1 }}" hint-placeholder-val="{{ true }}">
+            <div style="margin-top:16px; font-family:'Baloo 2',cursive; font-weight:800; font-size:18px;">Who's this for?</div>
+            <div style="display:grid; grid-template-columns:var(--grid2); gap:12px; margin-top:10px;">
+              <sc-for list="{{ assignKidChips }}" as="kc" hint-placeholder-count="2">
+                <button onClick="{{ kc.onPick }}" style="cursor:pointer; display:flex; align-items:center; gap:12px; border:3px solid {{ kc.bd }}; background:{{ kc.bg }}; border-radius:22px; padding:14px 16px; min-height:76px; text-align:left; transition:transform .15s;" style-hover="transform:translateY(-2px)" style-active="transform:scale(.97)" style-focus="outline:3px solid var(--focus); outline-offset:2px">
+                  <div style="width:52px; height:52px; border-radius:50%; background:var(--card2); display:grid; place-items:center; flex-shrink:0;">
+                    <x-import component-from-global-scope="TaraIcons.{{ kc.avatar }}" from="./icons.js" size="42" hint-size="42px,42px"></x-import>
+                  </div>
+                  <div>
+                    <div style="font-family:'Baloo 2',cursive; font-weight:800; font-size:19px; color:var(--ink);">{{ kc.name }}</div>
+                    <div style="font-weight:800; font-size:13px; color:var(--ink2);">{{ kc.age }} years old</div>
+                  </div>
+                </button>
+              </sc-for>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{ assignIs2 }}" hint-placeholder-val="{{ false }}">
+            <div style="display:flex; align-items:center; gap:9px; margin-top:16px;">
+              <button onClick="{{ onAssignBack }}" aria-label="Back" style="border:2px solid var(--line); cursor:pointer; width:40px; height:40px; border-radius:50%; background:var(--card); color:var(--ink2); display:grid; place-items:center;" style-active="transform:scale(.92)" style-focus="outline:3px solid var(--focus); outline-offset:2px">
+                <x-import component-from-global-scope="TaraIcons.Glyph" from="./icons.js" name="back" size="17" hint-size="17px,17px"></x-import>
+              </button>
+              <div style="font-family:'Baloo 2',cursive; font-weight:800; font-size:18px;">Pick a chore for {{ assignKidName }}</div>
+            </div>
+            <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(148px, 1fr)); gap:11px; margin-top:12px;">
+              <sc-for list="{{ assignLib }}" as="lc" hint-placeholder-count="6">
+                <button onClick="{{ lc.onPick }}" style="cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:7px; border:3px solid {{ lc.bd }}; background:{{ lc.bg }}; border-radius:22px; padding:14px 10px; transition:transform .15s;" style-hover="transform:translateY(-2px)" style-active="transform:scale(.96)" style-focus="outline:3px solid var(--focus); outline-offset:2px">
+                  <x-import component-from-global-scope="TaraIcons.{{ lc.icon }}" from="./icons.js" size="58" hint-size="58px,58px"></x-import>
+                  <span style="font-family:'Baloo 2',cursive; font-weight:800; font-size:14px; line-height:1.15; color:var(--ink); text-align:center; text-wrap:pretty;">{{ lc.title }}</span>
+                  <span style="font-weight:800; font-size:11.5px; color:var(--ink3);">{{ lc.defStars }} ✦ usually</span>
+                </button>
+              </sc-for>
+              <div style="display:flex; flex-direction:column; gap:8px; border:3px dashed var(--line); border-radius:22px; padding:14px 12px; background:var(--card);">
+                <div style="display:flex; justify-content:center; gap:5px;">
+                  <sc-for list="{{ customIconOpts }}" as="ci" hint-placeholder-count="6">
+                    <button onClick="{{ ci.onPick }}" aria-label="Pick icon" style="cursor:pointer; width:34px; height:34px; border-radius:11px; border:2.5px solid {{ ci.bd }}; background:{{ ci.bg }}; display:grid; place-items:center; padding:0;" style-active="transform:scale(.9)" style-focus="outline:3px solid var(--focus); outline-offset:1px">
+                      <x-import component-from-global-scope="TaraIcons.{{ ci.icon }}" from="./icons.js" size="26" hint-size="26px,26px"></x-import>
+                    </button>
+                  </sc-for>
+                </div>
+                <input value="{{ assignCustomName }}" onChange="{{ onCustomName }}" placeholder="Your own chore…" aria-label="Custom chore name" style="width:100%; box-sizing:border-box; border:2px solid var(--line); border-radius:13px; background:var(--card2); color:var(--ink); padding:10px 12px; font-weight:800; font-size:14px; outline-color:var(--focus);">
+                <button onClick="{{ onPickCustom }}" style="border:none; cursor:pointer; min-height:40px; border-radius:13px; background:var(--teal); color:var(--on-teal); font-family:'Baloo 2',cursive; font-weight:800; font-size:14.5px; box-shadow:0 3px 0 var(--teal-deep);" style-active="transform:translateY(2px); box-shadow:0 1px 0 var(--teal-deep)" style-focus="outline:3px solid var(--focus); outline-offset:2px">Use custom →</button>
+              </div>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{ assignIs3 }}" hint-placeholder-val="{{ false }}">
+            <div style="display:flex; align-items:center; gap:9px; margin-top:16px;">
+              <button onClick="{{ onAssignBack }}" aria-label="Back" style="border:2px solid var(--line); cursor:pointer; width:40px; height:40px; border-radius:50%; background:var(--card); color:var(--ink2); display:grid; place-items:center;" style-active="transform:scale(.92)" style-focus="outline:3px solid var(--focus); outline-offset:2px">
+                <x-import component-from-global-scope="TaraIcons.Glyph" from="./icons.js" name="back" size="17" hint-size="17px,17px"></x-import>
+              </button>
+              <div style="font-family:'Baloo 2',cursive; font-weight:800; font-size:18px;">Almost done!</div>
+            </div>
+            <div style="display:flex; align-items:center; gap:13px; margin-top:12px; background:var(--card); border:2px solid var(--line); border-radius:22px; padding:14px 16px; box-shadow:var(--shadow-sm);">
+              <x-import component-from-global-scope="TaraIcons.{{ assignChoreIcon }}" from="./icons.js" size="56" hint-size="56px,56px"></x-import>
+              <div style="flex:1; min-width:0;">
+                <div style="font-family:'Baloo 2',cursive; font-weight:800; font-size:18px; line-height:1.15;">{{ assignChoreTitle }}</div>
+                <div style="font-weight:800; font-size:13px; color:var(--ink2);">for {{ assignKidName }}</div>
+              </div>
+              <div style="width:44px; height:44px; border-radius:50%; background:var(--card2); border:2.5px solid var(--marigold); display:grid; place-items:center; flex-shrink:0;">
+                <x-import component-from-global-scope="TaraIcons.{{ assignKidAvatar }}" from="./icons.js" size="34" hint-size="34px,34px"></x-import>
+              </div>
+            </div>
+            <div style="margin-top:16px; font-weight:800; font-size:14px; color:var(--ink2);">How often?</div>
+            <div style="display:flex; gap:9px; margin-top:8px; flex-wrap:wrap;">
+              <sc-for list="{{ freqChips }}" as="fc" hint-placeholder-count="3">
+                <button onClick="{{ fc.onPick }}" style="cursor:pointer; min-height:46px; border-radius:999px; padding:10px 19px; font-family:'Baloo 2',cursive; font-weight:800; font-size:15px; background:{{ fc.bg }}; color:{{ fc.fg }}; border:3px solid {{ fc.bd }}; transition:transform .15s;" style-active="transform:scale(.95)" style-focus="outline:3px solid var(--focus); outline-offset:2px">{{ fc.label }}</button>
+              </sc-for>
+            </div>
+            <div style="margin-top:16px; font-weight:800; font-size:14px; color:var(--ink2);">Worth how many stars?</div>
+            <div style="display:flex; gap:9px; margin-top:8px;">
+              <sc-for list="{{ starOpts }}" as="so" hint-placeholder-count="3">
+                <button onClick="{{ so.onPick }}" style="cursor:pointer; flex:1; max-width:130px; min-height:56px; border-radius:18px; border:3px solid {{ so.bd }}; background:{{ so.bg }}; display:flex; align-items:center; justify-content:center; gap:3px; transition:transform .15s;" style-active="transform:scale(.95)" style-focus="outline:3px solid var(--focus); outline-offset:2px">
+                  <sc-for list="{{ so.pips }}" as="pp" hint-placeholder-count="1">
+                    <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><polygon points="12,2.5 14.9,8.6 21.5,9.4 16.6,14 17.9,20.6 12,17.3 6.1,20.6 7.4,14 2.5,9.4 9.1,8.6" fill="var(--star)"></polygon></svg>
+                  </sc-for>
+                </button>
+              </sc-for>
+            </div>
+            <button onClick="{{ onSubmitAssign }}" style="border:none; cursor:pointer; margin-top:20px; width:100%; min-height:56px; font-family:'Baloo 2',cursive; font-weight:800; font-size:19px; border-radius:999px; background:{{ submitBg }}; color:{{ submitFg }}; box-shadow:{{ submitSh }}; transition:transform .15s, box-shadow .15s;" style-active="transform:translateY(3px); box-shadow:none" style-focus="outline:3px solid var(--focus); outline-offset:3px">Assign it ✦</button>
+          </sc-if>
+        </div>
+      </sc-if>
+
+      <!-- ── Verification queue ── -->
+      <sc-if value="{{ isParentVerify }}" hint-placeholder-val="{{ false }}">
+        <div data-screen-label="Parent Verify Queue" style="animation:fadeUp .3s ease both; max-width:720px;">
+          <h1 style="margin:4px 0 0; font-family:'Baloo 2',cursive; font-weight:800; font-size:28px;">Verification queue</h1>
+          <div style="font-weight:700; color:var(--ink2); margin-top:2px;">A quick shabash lands their full star.</div>
+          <sc-if value="{{ vEmpty }}" hint-placeholder-val="{{ false }}">
+            <div style="margin-top:20px; background:var(--card); border:2px solid var(--line); border-radius:28px; padding:34px 22px; text-align:center; box-shadow:var(--shadow);">
+              <div style="display:inline-block; filter:drop-shadow(0 0 16px var(--tara-glow));">
+                <x-import component-from-global-scope="TaraIcons.Tara" from="./icons.js" mood="sleep" size="120" hint-size="120px,120px"></x-import>
+              </div>
+              <div style="font-family:'Baloo 2',cursive; font-weight:800; font-size:23px; margin-top:8px;">Queue's empty — nothing to check!</div>
+              <div style="font-weight:700; color:var(--ink2); margin-top:3px;">Tara will nudge you when a chore comes in.</div>
+            </div>
+          </sc-if>
+          <div style="display:flex; flex-direction:column; gap:13px; margin-top:16px;">
+            <sc-for list="{{ pQueue }}" as="q" hint-placeholder-count="2">
+              <div style="display:flex; gap:14px; background:var(--card); border:2px solid var(--line); border-radius:24px; padding:14px; box-shadow:var(--shadow-sm); flex-wrap:wrap;">
+                <div style="width:132px; height:118px; border-radius:18px; background:var(--photo); display:grid; place-items:center; position:relative; flex-shrink:0;">
+                  <x-import component-from-global-scope="TaraIcons.{{ q.icon }}" from="./icons.js" size="82" hint-size="82px,82px"></x-import>
+                  <span style="position:absolute; bottom:7px; right:8px; background:var(--card); border-radius:999px; padding:2px 9px; font-weight:800; font-size:10.5px; color:var(--ink3); border:1px solid var(--line);">photo</span>
+                </div>
+                <div style="flex:1; min-width:210px; display:flex; flex-direction:column;">
+                  <div style="display:flex; align-items:center; gap:8px;">
+                    <div style="width:34px; height:34px; border-radius:50%; background:var(--card2); border:2px solid var(--marigold); display:grid; place-items:center;">
+                      <x-import component-from-global-scope="TaraIcons.{{ q.kidAvatar }}" from="./icons.js" size="26" hint-size="26px,26px"></x-import>
+                    </div>
+                    <span style="font-family:'Baloo 2',cursive; font-weight:800; font-size:16px;">{{ q.kidName }}</span>
+                    <span style="font-weight:800; font-size:12.5px; color:var(--ink3);">· {{ q.ago }}</span>
+                    <span style="margin-left:auto; display:inline-flex; align-items:center; gap:3px; background:var(--star-soft); border-radius:999px; padding:3px 10px; font-weight:800; font-size:13px;">×{{ q.stars }} <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><polygon points="12,2.5 14.9,8.6 21.5,9.4 16.6,14 17.9,20.6 12,17.3 6.1,20.6 7.4,14 2.5,9.4 9.1,8.6" fill="var(--star)"></polygon></svg></span>
+                  </div>
+                  <div style="font-family:'Baloo 2',cursive; font-weight:800; font-size:19px; margin-top:6px; line-height:1.15; text-wrap:pretty;">{{ q.title }}</div>
+                  <div style="display:flex; gap:9px; margin-top:auto; padding-top:10px;">
+                    <button onClick="{{ q.onApprove }}" style="border:none; cursor:pointer; flex:1.3; min-height:48px; border-radius:15px; background:var(--teal); color:var(--on-teal); font-family:'Baloo 2',cursive; font-weight:800; font-size:16px; box-shadow:0 4px 0 var(--teal-deep); transition:transform .15s, box-shadow .15s;" style-active="transform:translateY(3px); box-shadow:0 1px 0 var(--teal-deep)" style-focus="outline:3px solid var(--focus); outline-offset:2px">✓ Approve</button>
+                    <button onClick="{{ q.onRedo }}" style="cursor:pointer; flex:1; min-height:48px; border-radius:15px; background:var(--redo-soft); color:var(--redo); border:2.5px solid var(--redo); font-family:'Baloo 2',cursive; font-weight:800; font-size:15px; transition:transform .15s;" style-active="transform:scale(.96)" style-focus="outline:3px solid var(--focus); outline-offset:2px">↺ Ask to redo</button>
+                  </div>
+                </div>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+      </sc-if>
+
+      <!-- ── Rewards manager ── -->
+      <sc-if value="{{ isParentRewards }}" hint-placeholder-val="{{ false }}">
+        <div data-screen-label="Parent Rewards" style="animation:fadeUp .3s ease both; max-width:720px;">
+          <h1 style="margin:4px 0 0; font-family:'Baloo 2',cursive; font-weight:800; font-size:28px;">Rewards</h1>
+          <div style="font-weight:700; color:var(--ink2); margin-top:2px;">Privileges only — no cash, no gifts-for-grades.</div>
+
+          <sc-if value="{{ hasRedemptions }}" hint-placeholder-val="{{ true }}">
+            <div style="margin-top:16px; font-family:'Baloo 2',cursive; font-weight:800; font-size:18px;">Coupon approvals</div>
+            <div style="display:flex; flex-direction:column; gap:11px; margin-top:9px;">
+              <sc-for list="{{ redemptionRows }}" as="rd" hint-placeholder-count="1">
+                <div style="display:flex; align-items:center; gap:12px; border:3px dashed var(--marigold); background:var(--marigold-soft); border-radius:20px; padding:13px 15px; flex-wrap:wrap;">
+                  <div style="width:44px; height:44px; border-radius:50%; background:var(--card); border:2px solid var(--marigold); display:grid; place-items:center; flex-shrink:0;">
+                    <x-import component-from-global-scope="TaraIcons.{{ rd.kidAvatar }}" from="./icons.js" size="34" hint-size="34px,34px"></x-import>
+                  </div>
+                  <div style="flex:1; min-width:170px;">
+                    <div style="font-family:'Baloo 2',cursive; font-weight:800; font-size:16px;">{{ rd.kidName }} wants: {{ rd.rewardTitle }}</div>
+                    <div style="font-weight:800; font-size:12.5px; color:var(--ink2);">{{ rd.code }} · {{ rd.price }} ✦ already deducted</div>
+                  </div>
+                  <div style="display:flex; gap:8px;">
+                    <button onClick="{{ rd.onApprove }}" style="border:none; cursor:pointer; min-height:44px; border-radius:13px; padding:9px 17px; background:var(--teal); color:var(--on-teal); font-family:'Baloo 2',cursive; font-weight:800; font-size:14.5px; box-shadow:0 3px 0 var(--teal-deep);" style-active="transform:translateY(2px); box-shadow:0 1px 0 var(--teal-deep)" style-focus="outline:3px solid var(--focus); outline-offset:2px">Approve ✓</button>
+                    <button onClick="{{ rd.onDecline }}" style="cursor:pointer; min-height:44px; border-radius:13px; padding:9px 14px; background:var(--card); color:var(--ink2); border:2px solid var(--line); font-family:'Baloo 2',cursive; font-weight:800; font-size:14px;" style-active="transform:scale(.96)" style-focus="outline:3px solid var(--focus); outline-offset:2px">Return stars</button>
+                  </div>
+                </div>
+              </sc-for>
+            </div>
+          </sc-if>
+
+          <div style="display:flex; align-items:center; justify-content:space-between; margin-top:20px;">
+            <div style="font-family:'Baloo 2',cursive; font-weight:800; font-size:18px;">Privilege menu</div>
+            <button onClick="{{ onOpenAdd }}" style="cursor:pointer; min-height:42px; border-radius:999px; padding:8px 16px; background:transparent; color:var(--teal-text); border:2px dashed var(--teal); font-family:'Baloo 2',cursive; font-weight:800; font-size:14px;" style-active="transform:scale(.96)" style-focus="outline:3px solid var(--focus); outline-offset:2px">+ New privilege</button>
+          </div>
+
+          <sc-if value="{{ addOpen }}" hint-placeholder-val="{{ false }}">
+            <div style="margin-top:11px; background:var(--card); border:3px solid var(--teal); border-radius:22px; padding:16px; box-shadow:var(--shadow-sm); animation:popIn .25s ease both;">
+              <input value="{{ newTitle }}" onChange="{{ onNewTitle }}" placeholder="e.g. Pick the family board game night" aria-label="New privilege name" style="width:100%; box-sizing:border-box; border:2px solid var(--line); border-radius:14px; background:var(--card2); color:var(--ink); padding:12px 14px; font-weight:800; font-size:15px; outline-color:var(--focus);">
+              <div style="display:flex; align-items:center; gap:10px; margin-top:11px; flex-wrap:wrap;">
+                <div style="display:flex; gap:6px;">
+                  <sc-for list="{{ newIconOpts }}" as="ni" hint-placeholder-count="6">
+                    <button onClick="{{ ni.onPick }}" aria-label="Pick icon" style="cursor:pointer; width:42px; height:42px; border-radius:13px; border:2.5px solid {{ ni.bd }}; background:{{ ni.bg }}; display:grid; place-items:center; padding:0;" style-active="transform:scale(.9)" style-focus="outline:3px solid var(--focus); outline-offset:1px">
+                      <x-import component-from-global-scope="TaraIcons.{{ ni.icon }}" from="./icons.js" size="32" hint-size="32px,32px"></x-import>
+                    </button>
+                  </sc-for>
+                </div>
+                <div style="margin-left:auto; display:flex; align-items:center; gap:8px;">
+                  <button onClick="{{ onNewPriceDown }}" aria-label="Lower price" style="cursor:pointer; width:40px; height:40px; border-radius:12px; border:2px solid var(--line); background:var(--card2); color:var(--ink); font-weight:800; font-size:19px;" style-active="transform:scale(.9)" style-focus="outline:3px solid var(--focus); outline-offset:1px">−</button>
+                  <span style="font-family:'Baloo 2',cursive; font-weight:800; font-size:19px; min-width:52px; text-align:center;">{{ newPrice }} ✦</span>
+                  <button onClick="{{ onNewPriceUp }}" aria-label="Raise price" style="cursor:pointer; width:40px; height:40px; border-radius:12px; border:2px solid var(--line); background:var(--card2); color:var(--ink); font-weight:800; font-size:19px;" style-active="transform:scale(.9)" style-focus="outline:3px solid var(--focus); outline-offset:1px">+</button>
+                </div>
+              </div>
+              <div style="display:flex; gap:9px; margin-top:13px;">
+                <button onClick="{{ onCloseAdd }}" style="cursor:pointer; flex:1; min-height:46px; border-radius:14px; background:transparent; color:var(--ink2); border:2px solid var(--line); font-family:'Baloo 2',cursive; font-weight:800; font-size:15px;" style-active="transform:scale(.97)" style-focus="outline:3px solid var(--focus); outline-offset:2px">Cancel</button>
+                <button onClick="{{ onSaveReward }}" style="border:none; cursor:pointer; flex:1.5; min-height:46px; border-radius:14px; background:var(--marigold); color:var(--on-marigold); font-family:'Baloo 2',cursive; font-weight:800; font-size:15.5px; box-shadow:0 4px 0 var(--marigold-deep);" style-active="transform:translateY(3px); box-shadow:0 1px 0 var(--marigold-deep)" style-focus="outline:3px solid var(--focus); outline-offset:2px">Add to shop ✦</button>
+              </div>
+            </div>
+          </sc-if>
+
+          <div style="display:flex; flex-direction:column; gap:10px; margin-top:11px;">
+            <sc-for list="{{ rewardRows }}" as="rw" hint-placeholder-count="5">
+              <div style="display:flex; align-items:center; gap:12px; background:var(--card); border:2px solid var(--line); border-radius:20px; padding:11px 14px; box-shadow:var(--shadow-sm);">
+                <x-import component-from-global-scope="TaraIcons.{{ rw.icon }}" from="./icons.js" size="46" hint-size="46px,46px"></x-import>
+                <div style="flex:1; min-width:0; font-family:'Baloo 2',cursive; font-weight:800; font-size:16px; line-height:1.2; text-wrap:pretty;">{{ rw.title }}</div>
+                <div style="display:flex; align-items:center; gap:7px; flex-shrink:0;">
+                  <button onClick="{{ rw.onDec }}" aria-label="Lower star price" style="cursor:pointer; width:38px; height:38px; border-radius:11px; border:2px solid var(--line); background:var(--card2); color:var(--ink); font-weight:800; font-size:17px;" style-active="transform:scale(.9)" style-focus="outline:3px solid var(--focus); outline-offset:1px">−</button>
+                  <span style="font-family:'Baloo 2',cursive; font-weight:800; font-size:17px; min-width:46px; text-align:center;">{{ rw.price }} ✦</span>
+                  <button onClick="{{ rw.onInc }}" aria-label="Raise star price" style="cursor:pointer; width:38px; height:38px; border-radius:11px; border:2px solid var(--line); background:var(--card2); color:var(--ink); font-weight:800; font-size:17px;" style-active="transform:scale(.9)" style-focus="outline:3px solid var(--focus); outline-offset:1px">+</button>
+                </div>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+      </sc-if>
+
+      <!-- ── Insights ── -->
+      <sc-if value="{{ isParentInsights }}" hint-placeholder-val="{{ false }}">
+        <div data-screen-label="Parent Insights" style="animation:fadeUp .3s ease both; max-width:780px;">
+          <h1 style="margin:4px 0 0; font-family:'Baloo 2',cursive; font-weight:800; font-size:28px;">Insights</h1>
+          <div style="font-weight:700; color:var(--ink2); margin-top:2px;">This week, at a glance.</div>
+
+          <div style="margin-top:16px; background:var(--card); border:2px solid var(--line); border-radius:24px; padding:18px; box-shadow:var(--shadow-sm);">
+            <div style="display:flex; align-items:center; gap:14px; flex-wrap:wrap;">
+              <div style="font-family:'Baloo 2',cursive; font-weight:800; font-size:17px;">Completed vs verified</div>
+              <div style="margin-left:auto; display:flex; gap:12px; font-weight:800; font-size:12px; color:var(--ink2);">
+                <span style="display:inline-flex; align-items:center; gap:5px;"><span style="width:11px; height:11px; border-radius:4px; background:var(--marigold); display:inline-block;"></span>completed</span>
+                <span style="display:inline-flex; align-items:center; gap:5px;"><span style="width:11px; height:11px; border-radius:4px; background:var(--teal); display:inline-block;"></span>verified</span>
+              </div>
+            </div>
+            <div style="display:flex; align-items:flex-end; gap:8px; height:130px; margin-top:16px;">
+              <sc-for list="{{ chartDays }}" as="cd" hint-placeholder-count="7">
+                <div style="flex:1; display:flex; flex-direction:column; align-items:center; gap:6px; height:100%; justify-content:flex-end;">
+                  <div style="display:flex; align-items:flex-end; gap:3px; flex:1;">
+                    <div style="width:13px; height:{{ cd.cH }}; border-radius:6px 6px 3px 3px; background:var(--marigold); transition:height .5s cubic-bezier(.22,1,.36,1);"></div>
+                    <div style="width:13px; height:{{ cd.vH }}; border-radius:6px 6px 3px 3px; background:var(--teal); transition:height .5s cubic-bezier(.22,1,.36,1);"></div>
+                  </div>
+                  <span style="font-weight:800; font-size:11px; color:var(--ink3);">{{ cd.label }}</span>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+
+          <div style="display:grid; grid-template-columns:var(--grid2); gap:12px; margin-top:12px;">
+            <div style="background:var(--card); border:2px solid var(--line); border-radius:24px; padding:17px; box-shadow:var(--shadow-sm);">
+              <div style="display:flex; align-items:center; gap:8px; font-weight:800; font-size:13px; color:var(--ink2);">
+                <x-import component-from-global-scope="TaraIcons.Glyph" from="./icons.js" name="clock" size="17" hint-size="17px,17px"></x-import>
+                avg time to verify
+              </div>
+              <div style="font-family:'Baloo 2',cursive; font-weight:800; font-size:34px; margin-top:4px;">{{ avgDelayText }}</div>
+              <sc-if value="{{ delayWarn }}" hint-placeholder-val="{{ true }}">
+                <div style="display:flex; align-items:flex-start; gap:8px; margin-top:9px; background:var(--redo-soft); border-radius:14px; padding:10px 12px; color:var(--redo); font-weight:800; font-size:12.5px; line-height:1.35;">
+                  <x-import component-from-global-scope="TaraIcons.Glyph" from="./icons.js" name="warn" size="17" hint-size="17px,17px"></x-import>
+                  Over 1 hour — kids lose the thrill fast. Ask Dadi or Anita didi to help verify!
+                </div>
+              </sc-if>
+            </div>
+            <div style="background:var(--card); border:2px solid var(--line); border-radius:24px; padding:17px; box-shadow:var(--shadow-sm);">
+              <div style="font-weight:800; font-size:13px; color:var(--ink2);">most-loved chore</div>
+              <div style="display:flex; align-items:center; gap:11px; margin-top:8px;">
+                <x-import component-from-global-scope="TaraIcons.{{ topChoreIcon }}" from="./icons.js" size="52" hint-size="52px,52px"></x-import>
+                <div>
+                  <div style="font-family:'Baloo 2',cursive; font-weight:800; font-size:18px;">{{ topChoreTitle }}</div>
+                  <div style="font-weight:800; font-size:12.5px; color:var(--ink3);">done {{ topChoreCount }}× this week</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div style="display:grid; grid-template-columns:var(--grid2); gap:12px; margin-top:12px;">
+            <sc-for list="{{ kidTrends }}" as="kt" hint-placeholder-count="2">
+              <div style="background:var(--card); border:2px solid var(--line); border-radius:24px; padding:17px; box-shadow:var(--shadow-sm);">
+                <div style="display:flex; align-items:center; gap:9px;">
+                  <div style="width:38px; height:38px; border-radius:50%; background:var(--card2); border:2px solid var(--marigold); display:grid; place-items:center;">
+                    <x-import component-from-global-scope="TaraIcons.{{ kt.avatar }}" from="./icons.js" size="29" hint-size="29px,29px"></x-import>
+                  </div>
+                  <div style="font-family:'Baloo 2',cursive; font-weight:800; font-size:16px;">{{ kt.name }}</div>
+                  <span style="margin-left:auto; background:var(--star-soft); border-radius:999px; padding:3px 11px; font-weight:800; font-size:12.5px;">{{ kt.total }} ✦ this week</span>
+                </div>
+                <div style="display:flex; align-items:flex-end; gap:5px; height:48px; margin-top:12px;">
+                  <sc-for list="{{ kt.bars }}" as="b" hint-placeholder-count="7">
+                    <div style="flex:1; height:{{ b.h }}; border-radius:6px 6px 3px 3px; background:var(--teal); opacity:.85;"></div>
+                  </sc-for>
+                </div>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+      </sc-if>
+
+      <!-- ── Settings ── -->
+      <sc-if value="{{ isParentSettings }}" hint-placeholder-val="{{ false }}">
+        <div data-screen-label="Parent Settings" style="animation:fadeUp .3s ease both; max-width:640px;">
+          <h1 style="margin:4px 0 0; font-family:'Baloo 2',cursive; font-weight:800; font-size:28px;">Settings</h1>
+
+          <div style="margin-top:16px; font-family:'Baloo 2',cursive; font-weight:800; font-size:18px;">Household</div>
+          <div style="display:flex; flex-direction:column; gap:9px; margin-top:9px;">
+            <sc-for list="{{ members }}" as="m" hint-placeholder-count="6">
+              <div style="display:flex; align-items:center; gap:12px; background:var(--card); border:2px solid var(--line); border-radius:18px; padding:10px 13px;">
+                <div style="width:42px; height:42px; border-radius:50%; background:var(--card2); display:grid; place-items:center; flex-shrink:0;">
+                  <x-import component-from-global-scope="TaraIcons.{{ m.avatar }}" from="./icons.js" size="33" hint-size="33px,33px"></x-import>
+                </div>
+                <div style="flex:1; font-family:'Baloo 2',cursive; font-weight:800; font-size:15.5px;">{{ m.name }}</div>
+                <span style="background:var(--teal-soft); color:var(--teal-text); border-radius:999px; padding:4px 12px; font-weight:800; font-size:12px;">{{ m.roleLabel }}</span>
+              </div>
+            </sc-for>
+            <button onClick="{{ onAddMember }}" style="cursor:pointer; min-height:48px; border:2px dashed var(--line); border-radius:18px; background:transparent; color:var(--teal-text); font-family:'Baloo 2',cursive; font-weight:800; font-size:15px;" style-hover="border-color:var(--teal)" style-active="transform:scale(.98)" style-focus="outline:3px solid var(--focus); outline-offset:2px">+ Add a family member</button>
+          </div>
+
+          <div style="display:grid; grid-template-columns:var(--grid2); gap:12px; margin-top:18px;">
+            <div style="background:var(--card); border:2px solid var(--line); border-radius:20px; padding:15px;">
+              <div style="font-weight:800; font-size:13px; color:var(--ink2);">Theme</div>
+              <div style="display:flex; gap:5px; margin-top:9px; background:var(--card2); border-radius:14px; padding:5px;">
+                <sc-for list="{{ themeOpts }}" as="to" hint-placeholder-count="3">
+                  <button onClick="{{ to.onPick }}" style="border:none; cursor:pointer; flex:1; min-height:40px; border-radius:10px; background:{{ to.bg }}; color:{{ to.fg }}; font-family:'Baloo 2',cursive; font-weight:800; font-size:14px; transition:transform .15s;" style-active="transform:scale(.95)" style-focus="outline:3px solid var(--focus); outline-offset:1px">{{ to.label }}</button>
+                </sc-for>
+              </div>
+            </div>
+            <div style="background:var(--card); border:2px solid var(--line); border-radius:20px; padding:15px;">
+              <div style="font-weight:800; font-size:13px; color:var(--ink2);">Kid-screen language</div>
+              <div style="display:flex; gap:5px; margin-top:9px; background:var(--card2); border-radius:14px; padding:5px;">
+                <sc-for list="{{ langOpts }}" as="lo" hint-placeholder-count="2">
+                  <button onClick="{{ lo.onPick }}" style="border:none; cursor:pointer; flex:1; min-height:40px; border-radius:10px; background:{{ lo.bg }}; color:{{ lo.fg }}; font-family:'Baloo 2',cursive; font-weight:800; font-size:14px; transition:transform .15s;" style-active="transform:scale(.95)" style-focus="outline:3px solid var(--focus); outline-offset:1px">{{ lo.label }}</button>
+                </sc-for>
+              </div>
+            </div>
+          </div>
+
+          <div style="display:flex; align-items:center; gap:12px; margin-top:12px; background:var(--card); border:2px solid var(--line); border-radius:20px; padding:15px;">
+            <div style="flex:1;">
+              <div style="font-weight:800; font-size:13px; color:var(--ink2);">Weekly family goal</div>
+              <div style="font-weight:700; font-size:12px; color:var(--ink3); margin-top:2px;">Stars the whole house aims for together</div>
+            </div>
+            <button onClick="{{ onGoalDown }}" aria-label="Lower goal" style="cursor:pointer; width:40px; height:40px; border-radius:12px; border:2px solid var(--line); background:var(--card2); color:var(--ink); font-weight:800; font-size:19px;" style-active="transform:scale(.9)" style-focus="outline:3px solid var(--focus); outline-offset:1px">−</button>
+            <span style="font-family:'Baloo 2',cursive; font-weight:800; font-size:21px; min-width:58px; text-align:center;">{{ goalVal }} ✦</span>
+            <button onClick="{{ onGoalUp }}" aria-label="Raise goal" style="cursor:pointer; width:40px; height:40px; border-radius:12px; border:2px solid var(--line); background:var(--card2); color:var(--ink); font-weight:800; font-size:19px;" style-active="transform:scale(.9)" style-focus="outline:3px solid var(--focus); outline-offset:1px">+</button>
+          </div>
+
+          <div style="display:flex; align-items:center; gap:11px; margin-top:12px; background:var(--teal-soft); border:2px solid var(--teal); border-radius:20px; padding:13px 15px;">
+            <x-import component-from-global-scope="TaraIcons.Tara" from="./icons.js" mood="determined" size="46" hint-size="46px,46px"></x-import>
+            <div style="font-weight:800; font-size:13px; color:var(--ink); line-height:1.4;">House rule: stars buy <em>privileges</em>, never money. Research says cash turns chores into transactions.</div>
+          </div>
+
+          <button onClick="{{ onLogout }}" style="cursor:pointer; margin-top:14px; width:100%; min-height:50px; border:2px solid var(--line); border-radius:18px; background:var(--card); color:var(--redo); font-family:'Baloo 2',cursive; font-weight:800; font-size:15.5px;" style-hover="border-color:var(--redo)" style-active="transform:scale(.98)" style-focus="outline:3px solid var(--focus); outline-offset:2px">Log out · sign-in screen</button>
+        </div>
+      </sc-if>
+    </main>
+  </div>
+
+  <!-- parent bottom nav (mobile) -->
+  <nav aria-label="Parent navigation" style="display:var(--bnav); position:fixed; bottom:0; left:0; right:0; z-index:50; background:var(--card); border-top:2px solid var(--line); padding:6px 4px calc(6px + env(safe-area-inset-bottom)); justify-content:space-around;">
+    <sc-for list="{{ parentNavItems }}" as="n" hint-placeholder-count="6">
+      <button onClick="{{ n.onSelect }}" aria-label="{{ n.label }}" style="border:none; cursor:pointer; position:relative; width:56px; min-height:52px; border-radius:15px; background:{{ n.bg }}; color:{{ n.fg }}; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; transition:transform .15s;" style-active="transform:scale(.92)" style-focus="outline:3px solid var(--focus); outline-offset:1px">
+        <x-import component-from-global-scope="TaraIcons.Glyph" from="./icons.js" name="{{ n.glyph }}" size="20" hint-size="20px,20px"></x-import>
+        <span style="font-weight:800; font-size:9.5px; line-height:1;">{{ n.label }}</span>
+        <sc-if value="{{ n.hasBadge }}" hint-placeholder-val="{{ false }}">
+          <span style="position:absolute; top:3px; right:7px; background:var(--redo); color:#FFF8F0; border-radius:999px; min-width:17px; height:17px; display:grid; place-items:center; font-size:10.5px; font-weight:800;">{{ n.badge }}</span>
+        </sc-if>
+      </button>
+    </sc-for>
+  </nav>
+</sc-if>
+
+<!-- ══════════════ ONBOARDING ══════════════ -->
+<sc-if value="{{ isOnboarding }}" hint-placeholder-val="{{ false }}">
+  <div style="position:relative; z-index:1; max-width:560px; margin:0 auto; padding:18px 18px 50px; min-height:calc(100vh - 140px); display:flex; flex-direction:column;">
+
+    <!-- intro slides -->
+    <sc-if value="{{ obIntro }}" hint-placeholder-val="{{ true }}">
+      <div data-screen-label="Onboarding Intro" style="flex:1; display:flex; flex-direction:column;">
+        <div style="display:flex; justify-content:flex-end;">
+          <button onClick="{{ onObSkip }}" style="cursor:pointer; min-height:40px; border:2px solid var(--line); border-radius:999px; padding:7px 15px; background:var(--card); color:var(--ink2); font-weight:800; font-size:13px;" style-active="transform:scale(.95)" style-focus="outline:3px solid var(--focus); outline-offset:2px">Skip — try the demo →</button>
+        </div>
+        <div style="flex:1; display:grid; place-items:center; padding:12px 0;">
+
+          <sc-if value="{{ obSlide1 }}" hint-placeholder-val="{{ true }}">
+            <div style="text-align:center; animation:fadeUp .35s ease both;">
+              <div style="display:flex; justify-content:center; align-items:flex-end; gap:6px;">
+                <div style="animation:floaty 3s ease-in-out infinite;"><x-import component-from-global-scope="TaraIcons.plate" from="./icons.js" size="86" hint-size="86px,86px"></x-import></div>
+                <div style="animation:floaty 3s .3s ease-in-out infinite;"><x-import component-from-global-scope="TaraIcons.plant" from="./icons.js" size="110" hint-size="110px,110px"></x-import></div>
+                <div style="animation:floaty 3s .6s ease-in-out infinite;"><x-import component-from-global-scope="TaraIcons.socks" from="./icons.js" size="86" hint-size="86px,86px"></x-import></div>
+              </div>
+              <div style="margin-top:18px; font-family:'Baloo 2',cursive; font-weight:800; font-size:15px; letter-spacing:2.5px; color:var(--marigold-deep);">STEP 1 · DO</div>
+              <h1 style="margin:6px 0 0; font-family:'Baloo 2',cursive; font-weight:800; font-size:32px; line-height:1.1; text-wrap:pretty;">Little home quests,<br>not boring chores</h1>
+              <p style="margin:10px auto 0; max-width:340px; font-weight:700; font-size:15.5px; color:var(--ink2); line-height:1.5; text-wrap:pretty;">Water the tulsi, feed the pet, clear your plate — each one takes minutes and earns stars.</p>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{ obSlide2 }}" hint-placeholder-val="{{ false }}">
+            <div style="text-align:center; animation:fadeUp .35s ease both;">
+              <div style="position:relative; display:inline-block;">
+                <div style="transform:rotate(-4deg); background:#FFFDF6; border:1px solid rgba(122,86,44,.25); border-radius:10px; padding:9px 9px 26px; box-shadow:0 12px 26px rgba(56,35,10,.22);">
+                  <div style="width:150px; height:130px; border-radius:6px; background:#EFE0C4; display:grid; place-items:center;">
+                    <x-import component-from-global-scope="TaraIcons.plant" from="./icons.js" size="92" hint-size="92px,92px"></x-import>
+                  </div>
+                </div>
+                <div style="position:absolute; right:-28px; bottom:-14px; width:64px; height:64px; border-radius:50%; background:var(--marigold); border:4px solid var(--card); display:grid; place-items:center; color:var(--on-marigold); box-shadow:var(--shadow-sm); animation:wiggle 2.4s ease-in-out infinite;">
+                  <x-import component-from-global-scope="TaraIcons.Glyph" from="./icons.js" name="camera" size="28" hint-size="28px,28px"></x-import>
+                </div>
+              </div>
+              <div style="margin-top:18px; font-family:'Baloo 2',cursive; font-weight:800; font-size:15px; letter-spacing:2.5px; color:var(--marigold-deep);">STEP 2 · SNAP</div>
+              <h1 style="margin:6px 0 0; font-family:'Baloo 2',cursive; font-weight:800; font-size:32px; line-height:1.1; text-wrap:pretty;">Snap it when<br>it's done</h1>
+              <p style="margin:10px auto 0; max-width:340px; font-weight:700; font-size:15.5px; color:var(--ink2); line-height:1.5; text-wrap:pretty;">One photo, under 30 seconds. No feeds, no scrolling — kids do, snap, and go play.</p>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{ obSlide3 }}" hint-placeholder-val="{{ false }}">
+            <div style="text-align:center; animation:fadeUp .35s ease both;">
+              <div style="display:flex; justify-content:center; align-items:center; gap:14px;">
+                <div style="filter:drop-shadow(0 0 16px var(--tara-glow)); animation:floaty 2.8s ease-in-out infinite;">
+                  <x-import component-from-global-scope="TaraIcons.Tara" from="./icons.js" mood="cheer" size="130" hint-size="130px,130px"></x-import>
+                </div>
+                <div style="display:flex; flex-direction:column; gap:4px; align-items:center;">
+                  <div style="position:relative; width:40px; height:40px;">
+                    <svg width="40" height="40" viewBox="0 0 24 24" style="position:absolute; inset:0;" aria-hidden="true"><polygon points="12,2.5 14.9,8.6 21.5,9.4 16.6,14 17.9,20.6 12,17.3 6.1,20.6 7.4,14 2.5,9.4 9.1,8.6" fill="var(--card2)" stroke="var(--ink3)" stroke-width="1.4"></polygon></svg>
+                    <div style="position:absolute; top:0; left:0; bottom:0; width:50%; overflow:hidden;"><svg width="40" height="40" viewBox="0 0 24 24" aria-hidden="true"><polygon points="12,2.5 14.9,8.6 21.5,9.4 16.6,14 17.9,20.6 12,17.3 6.1,20.6 7.4,14 2.5,9.4 9.1,8.6" fill="var(--star)"></polygon></svg></div>
+                  </div>
+                  <span style="font-weight:800; font-size:12px; color:var(--ink3);">right away</span>
+                  <span style="font-family:'Baloo 2',cursive; font-weight:800; font-size:18px; color:var(--ink3);">↓</span>
+                  <svg width="40" height="40" viewBox="0 0 24 24" aria-hidden="true"><polygon points="12,2.5 14.9,8.6 21.5,9.4 16.6,14 17.9,20.6 12,17.3 6.1,20.6 7.4,14 2.5,9.4 9.1,8.6" fill="var(--star)"></polygon></svg>
+                  <span style="font-weight:800; font-size:12px; color:var(--ink3);">on shabash</span>
+                </div>
+              </div>
+              <div style="margin-top:16px; font-family:'Baloo 2',cursive; font-weight:800; font-size:15px; letter-spacing:2.5px; color:var(--marigold-deep);">STEP 3 · STAR</div>
+              <h1 style="margin:6px 0 0; font-family:'Baloo 2',cursive; font-weight:800; font-size:32px; line-height:1.1; text-wrap:pretty;">Half star now, full star<br>when family says shabash</h1>
+              <p style="margin:10px auto 0; max-width:360px; font-weight:700; font-size:15.5px; color:var(--ink2); line-height:1.5; text-wrap:pretty;">Mummy, Papa, Dadi or Anita didi can verify. Stars buy privileges — never money.</p>
+            </div>
+          </sc-if>
+        </div>
+
+        <div style="display:flex; align-items:center; gap:12px;">
+          <div style="display:flex; gap:6px;">
+            <sc-for list="{{ obDots }}" as="d" hint-placeholder-count="3">
+              <span style="width:10px; height:10px; border-radius:50%; background:{{ d.on }}; transition:background .2s;"></span>
+            </sc-for>
+          </div>
+          <button onClick="{{ onObNext }}" style="border:none; cursor:pointer; margin-left:auto; min-height:54px; border-radius:999px; padding:13px 30px; background:var(--marigold); color:var(--on-marigold); font-family:'Baloo 2',cursive; font-weight:800; font-size:18px; box-shadow:0 5px 0 var(--marigold-deep); transition:transform .15s, box-shadow .15s;" style-active="transform:translateY(4px); box-shadow:0 1px 0 var(--marigold-deep)" style-focus="outline:3px solid var(--focus); outline-offset:3px">{{ obNextLabel }} →</button>
+        </div>
+      </div>
+    </sc-if>
+
+    <!-- family setup -->
+    <sc-if value="{{ obFamily }}" hint-placeholder-val="{{ false }}">
+      <div data-screen-label="Onboarding Family" style="animation:fadeUp .3s ease both;">
+        <h1 style="margin:6px 0 0; font-family:'Baloo 2',cursive; font-weight:800; font-size:29px;">Your family</h1>
+        <div style="font-weight:700; color:var(--ink2); margin-top:2px;">Everyone who does — and checks — the chores.</div>
+
+        <div style="margin-top:16px; font-family:'Baloo 2',cursive; font-weight:800; font-size:17px;">Kids</div>
+        <div style="display:flex; flex-direction:column; gap:10px; margin-top:8px;">
+          <sc-for list="{{ obKidRows }}" as="kr" hint-placeholder-count="2">
+            <div style="display:flex; align-items:center; gap:10px; background:var(--card); border:2px solid var(--line); border-radius:20px; padding:11px 13px;">
+              <div style="width:46px; height:46px; border-radius:50%; background:var(--card2); border:2.5px solid var(--marigold); display:grid; place-items:center; flex-shrink:0;">
+                <x-import component-from-global-scope="TaraIcons.{{ kr.avatar }}" from="./icons.js" size="36" hint-size="36px,36px"></x-import>
+              </div>
+              <input value="{{ kr.name }}" onChange="{{ kr.onName }}" aria-label="Kid name" style="flex:1; min-width:0; border:2px solid var(--line); border-radius:13px; background:var(--card2); color:var(--ink); padding:10px 12px; font-weight:800; font-size:15px; outline-color:var(--focus);">
+              <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
+                <button onClick="{{ kr.onAgeDown }}" aria-label="Younger" style="cursor:pointer; width:36px; height:36px; border-radius:11px; border:2px solid var(--line); background:var(--card2); color:var(--ink); font-weight:800; font-size:16px;" style-active="transform:scale(.9)" style-focus="outline:3px solid var(--focus); outline-offset:1px">−</button>
+                <span style="font-family:'Baloo 2',cursive; font-weight:800; font-size:15px; min-width:26px; text-align:center;">{{ kr.age }}</span>
+                <button onClick="{{ kr.onAgeUp }}" aria-label="Older" style="cursor:pointer; width:36px; height:36px; border-radius:11px; border:2px solid var(--line); background:var(--card2); color:var(--ink); font-weight:800; font-size:16px;" style-active="transform:scale(.9)" style-focus="outline:3px solid var(--focus); outline-offset:1px">+</button>
+              </div>
+            </div>
+          </sc-for>
+        </div>
+
+        <div style="margin-top:16px; font-family:'Baloo 2',cursive; font-weight:800; font-size:17px;">Grown-ups who can say shabash</div>
+        <div style="display:flex; flex-direction:column; gap:10px; margin-top:8px;">
+          <sc-for list="{{ obAdultRows }}" as="ar" hint-placeholder-count="4">
+            <div style="background:var(--card); border:2px solid var(--line); border-radius:20px; padding:11px 13px;">
+              <div style="display:flex; align-items:center; gap:10px;">
+                <input value="{{ ar.name }}" onChange="{{ ar.onName }}" aria-label="Adult name" style="flex:1; min-width:0; border:2px solid var(--line); border-radius:13px; background:var(--card2); color:var(--ink); padding:10px 12px; font-weight:800; font-size:15px; outline-color:var(--focus);">
+                <div style="display:flex; gap:5px; flex-shrink:0;">
+                  <sc-for list="{{ ar.roles }}" as="ro" hint-placeholder-count="3">
+                    <button onClick="{{ ro.onPick }}" style="cursor:pointer; min-height:38px; border-radius:999px; padding:7px 11px; font-weight:800; font-size:11.5px; background:{{ ro.bg }}; color:{{ ro.fg }}; border:2px solid {{ ro.bd }}; white-space:nowrap; transition:transform .15s;" style-active="transform:scale(.94)" style-focus="outline:3px solid var(--focus); outline-offset:1px">{{ ro.label }}</button>
+                  </sc-for>
+                </div>
+              </div>
+            </div>
+          </sc-for>
+        </div>
+
+        <div style="margin-top:16px; font-family:'Baloo 2',cursive; font-weight:800; font-size:17px;">Kid-screen language</div>
+        <div style="display:flex; gap:8px; margin-top:8px;">
+          <sc-for list="{{ obLangOpts }}" as="ol" hint-placeholder-count="2">
+            <button onClick="{{ ol.onPick }}" style="cursor:pointer; flex:1; min-height:50px; border-radius:16px; font-family:'Baloo 2',cursive; font-weight:800; font-size:16px; background:{{ ol.bg }}; color:{{ ol.fg }}; border:3px solid {{ ol.bd }}; transition:transform .15s;" style-active="transform:scale(.96)" style-focus="outline:3px solid var(--focus); outline-offset:2px">{{ ol.label }}</button>
+          </sc-for>
+        </div>
+
+        <div style="display:flex; gap:10px; margin-top:22px;">
+          <button onClick="{{ onObFamilyBack }}" style="cursor:pointer; min-height:54px; border-radius:999px; padding:12px 20px; background:transparent; color:var(--ink2); border:2px solid var(--line); font-family:'Baloo 2',cursive; font-weight:800; font-size:16px;" style-active="transform:scale(.96)" style-focus="outline:3px solid var(--focus); outline-offset:2px">← Back</button>
+          <button onClick="{{ onObFamilyNext }}" style="border:none; cursor:pointer; flex:1; min-height:54px; border-radius:999px; background:var(--marigold); color:var(--on-marigold); font-family:'Baloo 2',cursive; font-weight:800; font-size:18px; box-shadow:0 5px 0 var(--marigold-deep); transition:transform .15s, box-shadow .15s;" style-active="transform:translateY(4px); box-shadow:0 1px 0 var(--marigold-deep)" style-focus="outline:3px solid var(--focus); outline-offset:3px">Now the fun part →</button>
+        </div>
+      </div>
+    </sc-if>
+
+    <!-- kid picks buddy + goal -->
+    <sc-if value="{{ obKidPick }}" hint-placeholder-val="{{ false }}">
+      <div data-screen-label="Onboarding Kid Pick" style="animation:fadeUp .3s ease both;">
+        <div style="display:flex; align-items:center; gap:10px;">
+          <button onClick="{{ onObKidBack }}" aria-label="Back" style="border:2px solid var(--line); cursor:pointer; width:42px; height:42px; border-radius:50%; background:var(--card); color:var(--ink2); display:grid; place-items:center; flex-shrink:0;" style-active="transform:scale(.92)" style-focus="outline:3px solid var(--focus); outline-offset:2px">
+            <x-import component-from-global-scope="TaraIcons.Glyph" from="./icons.js" name="back" size="18" hint-size="18px,18px"></x-import>
+          </button>
+          <div style="flex:1;">
+            <div style="font-weight:800; font-size:12px; letter-spacing:1.5px; color:var(--ink3); text-transform:uppercase;">hand the phone to · kid {{ obKidStepText }}</div>
+            <h1 style="margin:0; font-family:'Baloo 2',cursive; font-weight:800; font-size:27px;">{{ obPickName }}, pick your buddy!</h1>
+          </div>
+          <div style="animation:floaty 2.8s ease-in-out infinite; filter:drop-shadow(0 0 12px var(--tara-glow)); flex-shrink:0;">
+            <x-import component-from-global-scope="TaraIcons.Tara" from="./icons.js" mood="happy" size="64" hint-size="64px,64px"></x-import>
+          </div>
+        </div>
+
+        <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:10px; margin-top:14px;">
+          <sc-for list="{{ obAvatarOpts }}" as="av" hint-placeholder-count="6">
+            <button onClick="{{ av.onPick }}" style="cursor:pointer; display:grid; place-items:center; aspect-ratio:1/1; border-radius:22px; border:3px solid {{ av.bd }}; background:{{ av.bg }}; transition:transform .15s;" style-hover="transform:translateY(-2px)" style-active="transform:scale(.93)" style-focus="outline:3px solid var(--focus); outline-offset:2px">
+              <x-import component-from-global-scope="TaraIcons.{{ av.icon }}" from="./icons.js" size="66" hint-size="66px,66px"></x-import>
+            </button>
+          </sc-for>
+        </div>
+
+        <div style="margin-top:20px; font-family:'Baloo 2',cursive; font-weight:800; font-size:18px;">And your first goal?</div>
+        <div style="display:flex; flex-direction:column; gap:8px; margin-top:9px;">
+          <sc-for list="{{ obGoalOpts }}" as="go" hint-placeholder-count="5">
+            <button onClick="{{ go.onPick }}" style="cursor:pointer; display:flex; align-items:center; gap:11px; border:3px solid {{ go.bd }}; background:{{ go.bg }}; border-radius:18px; padding:9px 13px; min-height:58px; text-align:left; transition:transform .15s;" style-active="transform:scale(.98)" style-focus="outline:3px solid var(--focus); outline-offset:2px">
+              <x-import component-from-global-scope="TaraIcons.{{ go.icon }}" from="./icons.js" size="42" hint-size="42px,42px"></x-import>
+              <span style="flex:1; min-width:0; font-family:'Baloo 2',cursive; font-weight:800; font-size:15.5px; color:var(--ink); line-height:1.15;">{{ go.title }}</span>
+              <span style="flex-shrink:0; background:var(--star-soft); border-radius:999px; padding:4px 11px; font-weight:800; font-size:13px; color:var(--ink);">{{ go.price }} ✦</span>
+            </button>
+          </sc-for>
+        </div>
+
+        <button onClick="{{ onObKidNext }}" style="border:none; cursor:pointer; margin-top:20px; width:100%; min-height:56px; border-radius:999px; background:var(--marigold); color:var(--on-marigold); font-family:'Baloo 2',cursive; font-weight:800; font-size:19px; box-shadow:0 5px 0 var(--marigold-deep); transition:transform .15s, box-shadow .15s;" style-active="transform:translateY(4px); box-shadow:0 1px 0 var(--marigold-deep)" style-focus="outline:3px solid var(--focus); outline-offset:3px">{{ obKidNextLabel }}</button>
+      </div>
+    </sc-if>
+  </div>
+</sc-if></x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;: {&quot;width&quot;: &quot;100%&quot;, &quot;height&quot;: 900}, &quot;startRole&quot;: {&quot;editor&quot;: &quot;enum&quot;, &quot;options&quot;: [&quot;auth&quot;, &quot;onboarding&quot;, &quot;kid&quot;, &quot;parent&quot;, &quot;verifier&quot;], &quot;default&quot;: &quot;auth&quot;, &quot;tsType&quot;: &quot;string&quot;, &quot;section&quot;: &quot;Demo&quot;}, &quot;mascotName&quot;: {&quot;editor&quot;: &quot;text&quot;, &quot;default&quot;: &quot;Tara&quot;, &quot;tsType&quot;: &quot;string&quot;, &quot;section&quot;: &quot;Copy&quot;}, &quot;weeklyGoal&quot;: {&quot;editor&quot;: &quot;int&quot;, &quot;default&quot;: 40, &quot;min&quot;: 10, &quot;max&quot;: 100, &quot;tsType&quot;: &quot;number&quot;, &quot;section&quot;: &quot;Gameplay&quot;}}">
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    var startRole = (props && props.startRole) || 'auth';
+
+    this.STAGES = [
+      { en: 'Sprout', hi: 'अंकुर' }, { en: 'Little Plant', hi: 'पौधा' },
+      { en: 'Tree', hi: 'पेड़' }, { en: 'Magic Garden', hi: 'जादुई बगीचा' }
+    ];
+    this.DAYS = [
+      { en: 'Mon', hi: 'सोम' }, { en: 'Tue', hi: 'मंगल' }, { en: 'Wed', hi: 'बुध' },
+      { en: 'Thu', hi: 'गुरु' }, { en: 'Fri', hi: 'शुक्र' }, { en: 'Sat', hi: 'शनि' }, { en: 'Sun', hi: 'रवि' }
+    ];
+    this.TODAY_IDX = 5;
+    this.LIB = [
+      { key: 'plate', icon: 'plate', en: 'Clear your plate', hi: 'अपनी प्लेट उठाओ', stars: 1 },
+      { key: 'bottle', icon: 'bottle', en: 'Fill the water bottles', hi: 'पानी की बोतलें भरो', stars: 1 },
+      { key: 'tulsi', icon: 'plant', en: 'Water the tulsi', hi: 'तुलसी को पानी दो', stars: 1 },
+      { key: 'socks', icon: 'socks', en: 'Fold the clothes', hi: 'कपड़े तह करो', stars: 2 },
+      { key: 'table', icon: 'table', en: 'Set the dinner table', hi: 'खाने की मेज़ लगाओ', stars: 2 },
+      { key: 'shoes', icon: 'shoes', en: 'Tidy the shoe rack', hi: 'जूते ठीक से रखो', stars: 2 },
+      { key: 'pet', icon: 'pet', en: 'Feed the pet', hi: 'पालतू को खाना दो', stars: 2 },
+      { key: 'bag', icon: 'bag', en: 'Pack your school bag', hi: 'स्कूल बैग लगाओ', stars: 1 },
+      { key: 'room', icon: 'broom', en: 'Tidy your room', hi: 'कमरा साफ़ करो', stars: 3 }
+    ];
+    this.REDO_REASONS = [
+      { en: 'Almost! Just a little more', hi: 'लगभग! बस थोड़ा और' },
+      { en: 'Needs one more wipe', hi: 'एक बार और साफ़ करो' },
+      { en: 'A few things are still out', hi: 'कुछ चीज़ें अभी बाहर हैं' }
+    ];
+    this.state = {
+      phase: startRole === 'auth' ? 'auth' : (startRole === 'onboarding' ? 'onboarding' : 'app'),
+      role: (startRole === 'auth' || startRole === 'onboarding') ? 'kid' : startRole,
+      auth: { step: 'email', email: '', otp: '', error: null, sending: false, verifying: false, resendIn: 0 },
+      activeKidId: 'aarav',
+      kidTab: 'today', parentTab: 'home',
+      theme: 'system', lang: 'en',
+      kids: [
+        { id: 'aarav', name: 'Aarav', age: 8, avatar: 'tiger', stars: 12, lifetime: 23, goalId: 'outing', streak: 4, best: 6, trend: [2, 1, 3, 2, 4, 1, 2], weekMap: [false, true, true, true, true, false, false] },
+        { id: 'diya', name: 'Diya', age: 12, avatar: 'peacock', stars: 21, lifetime: 61, goalId: 'movie', streak: 6, best: 9, trend: [3, 2, 4, 3, 2, 4, 3], weekMap: [true, true, true, true, true, true, false] }
+      ],
+      adults: [
+        { id: 'deeps', name: 'Deeps', role: 'parent', avatar: 'monkey' },
+        { id: 'partner', name: 'Partner', role: 'parent', avatar: 'panda' },
+        { id: 'dadi', name: 'Dadi', role: 'grandparent', avatar: 'elephant' },
+        { id: 'anita', name: 'Anita didi', role: 'helper', avatar: 'parrot' }
+      ],
+      tasks: [
+        { id: 't1', kid: 'aarav', icon: 'plant', en: 'Water the tulsi', hi: 'तुलसी को पानी दो', stars: 1, freq: 'daily', state: 'pending' },
+        { id: 't2', kid: 'aarav', icon: 'pet', en: 'Feed Simba', hi: 'सिम्बा को खाना दो', stars: 2, freq: 'daily', state: 'pending' },
+        { id: 't3', kid: 'aarav', icon: 'shoes', en: 'Tidy the shoe rack', hi: 'जूते ठीक से रखो', stars: 2, freq: 'once', state: 'redo', redoEn: 'Two shoes are still outside', redoHi: 'दो जूते अभी बाहर हैं' },
+        { id: 't4', kid: 'aarav', icon: 'plate', en: 'Clear your plate', hi: 'अपनी प्लेट उठाओ', stars: 1, freq: 'daily', state: 'awaiting', ago: 25 },
+        { id: 't5', kid: 'aarav', icon: 'bottle', en: 'Fill the water bottles', hi: 'पानी की बोतलें भरो', stars: 1, freq: 'daily', state: 'awaiting', ago: 130 },
+        { id: 't6', kid: 'diya', icon: 'table', en: 'Set the dinner table', hi: 'खाने की मेज़ लगाओ', stars: 2, freq: 'daily', state: 'pending' },
+        { id: 't7', kid: 'diya', icon: 'bag', en: 'Pack your school bag', hi: 'स्कूल बैग लगाओ', stars: 1, freq: 'daily', state: 'pending' },
+        { id: 't8', kid: 'diya', icon: 'socks', en: 'Fold the laundry', hi: 'कपड़े तह करो', stars: 2, freq: 'weekend', state: 'awaiting', ago: 40 },
+        { id: 't9', kid: 'diya', icon: 'plant', en: 'Water the balcony plants', hi: 'बालकनी के पौधों को पानी दो', stars: 1, freq: 'daily', state: 'verified', by: 'Anita didi' },
+        { id: 't10', kid: 'diya', icon: 'diya', en: 'Help Dadi with puja prep', hi: 'दादी के साथ पूजा की तैयारी', stars: 3, freq: 'once', state: 'verified', by: 'Dadi' }
+      ],
+      rewards: [
+        { id: 'screen', en: '30 min extra screen time', hi: '30 मिनट एक्स्ट्रा स्क्रीन टाइम', icon: 'screen', price: 10 },
+        { id: 'meal', en: "Pick Sunday's special meal", hi: 'संडे का खाना तुम चुनो', icon: 'meal', price: 15 },
+        { id: 'bedtime', en: '30 min later bedtime (Friday)', hi: 'शुक्रवार को देर से सोना', icon: 'moon', price: 12 },
+        { id: 'movie', en: 'Movie night — your pick', hi: 'मूवी नाइट — तुम्हारी पसंद', icon: 'movie', price: 18 },
+        { id: 'outing', en: 'Choose the weekend outing', hi: 'वीकेंड की सैर तुम चुनो', icon: 'kite', price: 25 }
+      ],
+      redemptions: [
+        { id: 'r1', kid: 'diya', rewardId: 'meal', status: 'pending', code: 'SITA-4821' }
+      ],
+      history: {
+        completed: [4, 3, 5, 2, 4, 3, 2], verified: [4, 3, 4, 2, 4, 2, 1],
+        delays: [35, 55, 20, 120, 60, 80, 70]
+      },
+      weekStars: 37, weekGoalOverride: null, familyStreak: 3, familyGoalHit: false,
+      verifyingAs: 'Dadi',
+      doneFlow: null, celebration: null, redoDialog: null, shopConfirm: null,
+      assign: { step: 1, kidId: null, key: null, customName: '', customIcon: 'starTask', freq: 'daily', stars: 1 },
+      addReward: { open: false, title: '', icon: 'ticket', price: 10 },
+      toast: null,
+      ob: {
+        step: 'intro', slide: 0, kidIdx: 0, lang: 'en',
+        kids: [
+          { id: 'aarav', name: 'Aarav', age: 8, avatar: 'tiger', goalId: 'outing' },
+          { id: 'diya', name: 'Diya', age: 12, avatar: 'peacock', goalId: 'movie' }
+        ],
+        adults: [
+          { id: 'deeps', name: 'Deeps', role: 'parent' },
+          { id: 'partner', name: 'Partner', role: 'parent' },
+          { id: 'dadi', name: 'Dadi', role: 'grandparent' },
+          { id: 'anita', name: 'Anita didi', role: 'helper' }
+        ]
+      }
+    };
+    this.starDots = [];
+    var seeds = [[6, 12], [16, 28], [24, 8], [34, 18], [45, 6], [55, 14], [64, 24], [74, 9], [84, 17], [92, 30], [10, 55], [30, 62], [50, 58], [70, 66], [88, 58], [20, 82], [58, 84], [80, 86]];
+    for (var i = 0; i < seeds.length; i++) {
+      this.starDots.push({
+        x: seeds[i][0] + '%', y: seeds[i][1] + '%',
+        s: (2 + (i % 3)) + 'px', dur: (2.2 + (i % 5) * 0.5) + 's', delay: (i * 0.23) + 's'
+      });
+    }
+    this.pendingLevel = {};
+    this._timers = [];
+    this._resendToken = 0;
+    this._mq = null;
+  }
+
+  componentDidMount() {
+    var self = this;
+    if (window.matchMedia) {
+      this._mq = window.matchMedia('(prefers-color-scheme: dark)');
+      this._mqFn = function () { self.forceUpdate(); };
+      if (this._mq.addEventListener) this._mq.addEventListener('change', this._mqFn);
+    }
+    this.applyBody();
+  }
+  componentWillUnmount() {
+    this._timers.forEach(function (t) { clearTimeout(t); });
+    if (this._mq && this._mq.removeEventListener) this._mq.removeEventListener('change', this._mqFn);
+  }
+  componentDidUpdate(prevProps) {
+    this.applyBody();
+    if (prevProps && prevProps.startRole !== this.props.startRole) {
+      var r = this.props.startRole || 'auth';
+      this.setState({ phase: r === 'auth' ? 'auth' : (r === 'onboarding' ? 'onboarding' : 'app'), role: (r === 'auth' || r === 'onboarding') ? 'kid' : r });
+    }
+  }
+  isDark() {
+    var t = this.state.theme;
+    return t === 'dark' || (t === 'system' && this._mq && this._mq.matches);
+  }
+  applyBody() {
+    document.body.classList.toggle('dark', this.isDark());
+    document.body.classList.toggle('hindi', this.state.lang === 'hi');
+  }
+  after(ms, fn) { this._timers.push(setTimeout(fn, ms)); }
+  toast(msg) {
+    var self = this;
+    this.setState({ toast: msg });
+    this.after(2300, function () { if (self.state.toast === msg) self.setState({ toast: null }); });
+  }
+  kidById(id) {
+    var k = null;
+    this.state.kids.forEach(function (x) { if (x.id === id) k = x; });
+    return k || this.state.kids[0];
+  }
+  rewardById(id) {
+    var r = null;
+    this.state.rewards.forEach(function (x) { if (x.id === id) r = x; });
+    return r;
+  }
+  weekGoal() {
+    var p = (this.props && this.props.weeklyGoal != null) ? this.props.weeklyGoal : 40;
+    return this.state.weekGoalOverride != null ? this.state.weekGoalOverride : p;
+  }
+  mascot() { return (this.props && this.props.mascotName) || 'Tara'; }
+  stageOf(lifetime) { return Math.min(3, Math.floor(lifetime / 25)); }
+  fmtAgo(m) {
+    if (m == null || m < 1) return 'just now';
+    if (m < 60) return m + ' min ago';
+    return Math.floor(m / 60) + 'h ' + (m % 60 ? (m % 60) + 'm ' : '') + 'ago';
+  }
+
+  /* ---------- actions ---------- */
+  setRoleKid(role, kidId) {
+    var self = this;
+    var st = { role: role, phase: 'app' };
+    if (kidId) { st.activeKidId = kidId; st.kidTab = 'today'; }
+    this.setState(st);
+    var kid = kidId || (role === 'kid' ? this.state.activeKidId : null);
+    if (role === 'kid' && kid && this.pendingLevel[kid] != null) {
+      var stage = this.pendingLevel[kid];
+      delete this.pendingLevel[kid];
+      this.after(550, function () {
+        var k = self.kidById(kid);
+        self.setState({ celebration: { type: 'levelup', stage: stage, kidName: k.name } });
+      });
+    }
+  }
+  toggleTheme() { this.setState({ theme: this.isDark() ? 'light' : 'dark' }); }
+  startDone(taskId) { this.setState({ doneFlow: { taskId: taskId, step: 'camera' } }); }
+  closeDone() { this.setState({ doneFlow: null }); }
+  snapPhoto() {
+    var self = this;
+    this.setState({ doneFlow: Object.assign({}, this.state.doneFlow, { step: 'flash' }) });
+    this.after(850, function () {
+      if (!self.state.doneFlow) return;
+      self.setState({ doneFlow: Object.assign({}, self.state.doneFlow, { step: 'celebrate' }) });
+      self.after(3400, function () { if (self.state.doneFlow && self.state.doneFlow.step === 'celebrate') self.finishDone(); });
+    });
+  }
+  finishDone() {
+    var df = this.state.doneFlow;
+    if (!df) return;
+    var tasks = this.state.tasks.map(function (t) {
+      if (t.id !== df.taskId) return t;
+      return Object.assign({}, t, { state: 'awaiting', ago: 0, redoEn: null, redoHi: null });
+    });
+    this.setState({ tasks: tasks, doneFlow: null });
+  }
+  /* ---------- auth (mock email code) ---------- */
+  freshAuth() { return { step: 'email', email: '', otp: '', error: null, sending: false, verifying: false, resendIn: 0 }; }
+  validEmail(v) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v); }
+  startAuthTimer() {
+    var self = this;
+    var token = ++this._resendToken;
+    var tick = function () {
+      if (token !== self._resendToken || self.state.phase !== 'auth') return;
+      var a = self.state.auth;
+      if (a.resendIn > 0) {
+        self.setState({ auth: Object.assign({}, a, { resendIn: a.resendIn - 1 }) });
+        self.after(1000, tick);
+      }
+    };
+    this.after(1000, tick);
+  }
+  sendOtp() {
+    var self = this;
+    var a = this.state.auth;
+    var v = a.email.trim();
+    if (v.length === 0) {
+      this.setState({ auth: Object.assign({}, a, { error: 'Enter your email address first' }) });
+      return;
+    }
+    if (!this.validEmail(v)) {
+      this.setState({ auth: Object.assign({}, a, { error: "Hmm, that doesn't look like a valid email address" }) });
+      return;
+    }
+    this.setState({ auth: Object.assign({}, a, { sending: true, error: null }) });
+    this.after(700, function () {
+      if (self.state.phase !== 'auth') return;
+      self.setState({ auth: Object.assign({}, self.state.auth, { sending: false, step: 'otp', otp: '', error: null, resendIn: 30 }) });
+      self.startAuthTimer();
+    });
+  }
+  resendOtp() {
+    var a = this.state.auth;
+    if (a.resendIn > 0 || a.verifying) return;
+    this.setState({ auth: Object.assign({}, a, { otp: '', error: null, resendIn: 30 }) });
+    this.startAuthTimer();
+    this.toast('New code sent ✦ (still 1234)');
+  }
+  verifyOtp() {
+    var self = this;
+    var a = this.state.auth;
+    if (a.verifying) return;
+    if (a.otp.length < 4) {
+      this.setState({ auth: Object.assign({}, a, { error: 'Enter all 4 digits of the code' }) });
+      return;
+    }
+    this.setState({ auth: Object.assign({}, a, { verifying: true, error: null }) });
+    this.after(750, function () {
+      if (self.state.phase !== 'auth') return;
+      var a2 = self.state.auth;
+      if (a2.otp === '1234') {
+        var known = a2.email.trim().toLowerCase() === 'deeps@gmail.com';
+        self._resendToken++;
+        if (known) {
+          self.setState({ phase: 'app', role: 'parent', parentTab: 'home', auth: self.freshAuth() });
+          self.toast('Welcome back, Deeps! ✦');
+        } else {
+          self.setState({ phase: 'onboarding', role: 'kid', auth: self.freshAuth() });
+          self.toast('Number verified ✦');
+        }
+      } else {
+        self.setState({ auth: Object.assign({}, a2, { verifying: false, otp: '', error: "That code isn't right — try again" }) });
+      }
+    });
+  }
+  logout() {
+    this._resendToken++;
+    this.setState({ phase: 'auth', role: 'kid', auth: this.freshAuth() });
+    this.toast('Signed out — see you soon ✦');
+  }
+  approveTask(taskId, byName) {
+    var self = this;
+    var task = null;
+    this.state.tasks.forEach(function (t) { if (t.id === taskId) task = t; });
+    if (!task) return;
+    var kid = this.kidById(task.kid);
+    var oldStage = this.stageOf(kid.lifetime);
+    var newLifetime = kid.lifetime + task.stars;
+    var newStage = this.stageOf(newLifetime);
+    if (newStage > oldStage) this.pendingLevel[kid.id] = newStage;
+    var tasks = this.state.tasks.map(function (t) {
+      return t.id === taskId ? Object.assign({}, t, { state: 'verified', by: byName }) : t;
+    });
+    var kids = this.state.kids.map(function (k) {
+      return k.id === kid.id ? Object.assign({}, k, { stars: k.stars + task.stars, lifetime: newLifetime }) : k;
+    });
+    var nw = this.state.weekStars + task.stars;
+    var familyNow = !this.state.familyGoalHit && nw >= this.weekGoal();
+    this.setState({
+      tasks: tasks, kids: kids, weekStars: nw, familyGoalHit: this.state.familyGoalHit || familyNow,
+      celebration: { type: 'approve', text: '+' + task.stars + ' for ' + kid.name + '!', sub: 'Verified by ' + byName }
+    });
+    this.after(2200, function () {
+      self.setState({ celebration: familyNow ? { type: 'family' } : null });
+    });
+  }
+  openRedo(taskId) { this.setState({ redoDialog: { taskId: taskId } }); }
+  confirmRedo(taskId, reason) {
+    var tasks = this.state.tasks.map(function (t) {
+      return t.id === taskId ? Object.assign({}, t, { state: 'redo', redoEn: reason.en, redoHi: reason.hi }) : t;
+    });
+    this.setState({ tasks: tasks, redoDialog: null });
+    this.toast('Sent back with a friendly note');
+  }
+  confirmRedeem() {
+    var sc = this.state.shopConfirm;
+    if (!sc) return;
+    var reward = this.rewardById(sc.rewardId);
+    var kid = this.kidById(this.state.activeKidId);
+    if (!reward || kid.stars < reward.price) return;
+    var code = 'SITA-' + Math.floor(1000 + Math.random() * 9000);
+    var kids = this.state.kids.map(function (k) {
+      return k.id === kid.id ? Object.assign({}, k, { stars: k.stars - reward.price }) : k;
+    });
+    var reds = this.state.redemptions.concat([{ id: 'r' + Date.now(), kid: kid.id, rewardId: reward.id, status: 'pending', code: code }]);
+    var hi = this.state.lang === 'hi';
+    this.setState({
+      kids: kids, redemptions: reds, shopConfirm: null,
+      celebration: { type: 'coupon', code: code, rewardTitle: hi ? reward.hi : reward.en, rewardIcon: reward.icon }
+    });
+  }
+  approveRedemption(id) {
+    var reds = this.state.redemptions.map(function (r) { return r.id === id ? Object.assign({}, r, { status: 'approved' }) : r; });
+    this.setState({ redemptions: reds });
+    this.toast('Coupon approved — have fun!');
+  }
+  declineRedemption(id) {
+    var self = this;
+    var red = null;
+    this.state.redemptions.forEach(function (r) { if (r.id === id) red = r; });
+    if (!red) return;
+    var reward = this.rewardById(red.rewardId);
+    var kids = this.state.kids.map(function (k) {
+      return k.id === red.kid ? Object.assign({}, k, { stars: k.stars + (reward ? reward.price : 0) }) : k;
+    });
+    this.setState({ kids: kids, redemptions: this.state.redemptions.filter(function (r) { return r.id !== id; }) });
+    this.toast('Coupon declined — stars returned');
+  }
+  submitAssign() {
+    var a = this.state.assign;
+    if (!a.kidId || !a.key) return;
+    var lib = null;
+    this.LIB.forEach(function (l) { if (l.key === a.key) lib = l; });
+    var isCustom = a.key === 'custom';
+    if (isCustom && !a.customName.trim()) return;
+    var kid = this.kidById(a.kidId);
+    var task = {
+      id: 't' + Date.now(), kid: a.kidId,
+      icon: isCustom ? a.customIcon : lib.icon,
+      en: isCustom ? a.customName.trim() : lib.en,
+      hi: isCustom ? a.customName.trim() : lib.hi,
+      stars: a.stars, freq: a.freq, state: 'pending'
+    };
+    this.setState({
+      tasks: [task].concat(this.state.tasks),
+      assign: { step: 1, kidId: null, key: null, customName: '', customIcon: 'starTask', freq: 'daily', stars: 1 }
+    });
+    this.toast('Assigned to ' + kid.name + '! ✦');
+  }
+
+  /* ---------- view models ---------- */
+  renderVals() {
+    var self = this;
+    var s = this.state;
+    var hi = s.lang === 'hi';
+    var mascot = this.mascot();
+    var kid = this.kidById(s.activeKidId);
+    var isKid = s.phase === 'app' && s.role === 'kid';
+    var isParent = s.phase === 'app' && s.role === 'parent';
+    var isVerifier = s.phase === 'app' && s.role === 'verifier';
+    var isOnboarding = s.phase === 'onboarding';
+    var weekGoal = this.weekGoal();
+
+    /* demo bar */
+    var roleTabs = [{ id: 'parent', label: 'Parent' }]
+      .concat(s.kids.map(function (k) { return { id: 'kid', kidId: k.id, label: k.name }; }))
+      .concat([{ id: 'verifier', label: 'Dadi · Didi' }])
+      .map(function (r) {
+        var active = !isOnboarding && ((r.id === 'kid' && isKid && s.activeKidId === r.kidId) || (r.id !== 'kid' && s.role === r.id && s.phase === 'app'));
+        return {
+          label: r.label,
+          bg: active ? 'var(--marigold)' : 'var(--card)',
+          fg: active ? 'var(--on-marigold)' : 'var(--ink2)',
+          sh: active ? '0 3px 0 var(--marigold-deep)' : 'inset 0 0 0 2px var(--line)',
+          onSelect: function () { self.setRoleKid(r.id, r.kidId); }
+        };
+      });
+
+    /* kid today */
+    var order = { redo: 0, pending: 1, awaiting: 2, verified: 3 };
+    var kidTasks = s.tasks.filter(function (t) { return t.kid === kid.id; })
+      .slice().sort(function (a, b) { return order[a.state] - order[b.state]; });
+    var todayTasks = kidTasks.map(function (t) {
+      var pips = [];
+      for (var i = 0; i < t.stars; i++) pips.push(i);
+      return {
+        id: t.id, title: hi ? t.hi : t.en, icon: t.icon, stars: t.stars, pips: pips,
+        isPending: t.state === 'pending', isAwaiting: t.state === 'awaiting',
+        isVerified: t.state === 'verified', isRedo: t.state === 'redo',
+        by: t.by || '', redoNote: (hi ? t.redoHi : t.redoEn) || '',
+        borderCol: t.state === 'verified' ? 'var(--good-soft)' : (t.state === 'redo' ? 'var(--redo-soft)' : 'var(--line)'),
+        onDone: function () { self.startDone(t.id); }
+      };
+    });
+    var doneCount = kidTasks.filter(function (t) { return t.state === 'awaiting' || t.state === 'verified'; }).length;
+    var kidNavDefs = [
+      { tab: 'today', glyph: 'home', en: 'Today', hi: 'आज' },
+      { tab: 'wallet', glyph: 'star', en: 'Stars', hi: 'सितारे' },
+      { tab: 'shop', glyph: 'gift', en: 'Shop', hi: 'दुकान' },
+      { tab: 'garden', glyph: 'leaf', en: 'Garden', hi: 'बगीचा' }
+    ];
+
+    /* done flow */
+    var df = s.doneFlow;
+    var doneTask = null;
+    if (df) s.tasks.forEach(function (t) { if (t.id === df.taskId) doneTask = t; });
+
+    /* celebration */
+    var c = s.celebration;
+    var stageIdxC = c && c.stage != null ? c.stage : 0;
+
+    /* wallet + shop */
+    var pendingCount = kidTasks.filter(function (t) { return t.state === 'awaiting'; }).length;
+    var halfWhole = Math.floor(pendingCount / 2);
+    var pendingHalfText = (halfWhole ? halfWhole : '') + (pendingCount % 2 ? '½' : '');
+    var goal = this.rewardById(kid.goalId) || s.rewards[0];
+    var goalPct = Math.min(100, Math.round(kid.stars / goal.price * 100));
+    var myCoupons = s.redemptions.filter(function (r) { return r.kid === kid.id; }).map(function (r) {
+      var rw = self.rewardById(r.rewardId);
+      return {
+        code: r.code, icon: rw ? rw.icon : 'ticket', title: rw ? (hi ? rw.hi : rw.en) : '',
+        isPending: r.status === 'pending', isApproved: r.status === 'approved'
+      };
+    });
+    var shopItems = s.rewards.map(function (r) {
+      var afford = kid.stars >= r.price;
+      return {
+        id: r.id, title: hi ? r.hi : r.en, icon: r.icon, price: r.price,
+        canAfford: afford, needMore: Math.max(0, r.price - kid.stars),
+        isGoal: kid.goalId === r.id,
+        btnLabel: afford ? (hi ? 'लो!' : 'Get it!') : ((r.price - kid.stars) + ' ✦ ' + (hi ? 'और चाहिए' : 'more to go')),
+        goalLabel: kid.goalId === r.id ? (hi ? 'मेरा लक्ष्य ✦' : 'My goal ✦') : (hi ? 'लक्ष्य बनाओ' : 'Set as goal'),
+        goalBg: kid.goalId === r.id ? 'var(--teal-soft)' : 'transparent',
+        goalFg: kid.goalId === r.id ? 'var(--teal-text)' : 'var(--ink3)',
+        goalBd: kid.goalId === r.id ? 'var(--teal)' : 'var(--line)',
+        btnBg: afford ? 'var(--marigold)' : 'var(--card2)',
+        btnFg: afford ? 'var(--on-marigold)' : 'var(--ink3)',
+        btnSh: afford ? '0 4px 0 var(--marigold-deep)' : 'none',
+        onRedeem: function () { if (afford) self.setState({ shopConfirm: { rewardId: r.id } }); },
+        onMakeGoal: function () {
+          var kids = s.kids.map(function (k) { return k.id === kid.id ? Object.assign({}, k, { goalId: r.id }) : k; });
+          self.setState({ kids: kids });
+          self.toast(hi ? 'नया लक्ष्य सेट!' : 'New goal set! ✦');
+        }
+      };
+    });
+    var sc = s.shopConfirm;
+    var scReward = sc ? this.rewardById(sc.rewardId) : null;
+
+    /* garden + streak */
+    var stageIdx = this.stageOf(kid.lifetime);
+    var nextAt = (stageIdx + 1) * 25;
+    var gardenPct = stageIdx >= 3 ? 100 : Math.round((kid.lifetime - stageIdx * 25) / 25 * 100);
+    var stagePath = this.STAGES.map(function (st, i) {
+      return {
+        name: hi ? st.hi : st.en, idx: String(i),
+        reached: i <= stageIdx, current: i === stageIdx,
+        bg: i <= stageIdx ? 'var(--marigold-soft)' : 'var(--card2)',
+        bd: i === stageIdx ? 'var(--marigold)' : 'var(--line)',
+        op: i <= stageIdx ? '1' : '0.45'
+      };
+    });
+    var streakDaysArr = this.DAYS.map(function (d, i) {
+      return {
+        label: hi ? d.hi : d.en, has: kid.weekMap[i], isToday: i === self.TODAY_IDX,
+        bg: kid.weekMap[i] ? 'var(--marigold)' : 'var(--card2)',
+        bd: i === self.TODAY_IDX ? 'var(--teal)' : 'var(--line)'
+      };
+    });
+
+    /* verifier */
+    var vQueue = s.tasks.filter(function (t) { return t.state === 'awaiting'; }).map(function (t) {
+      var k = self.kidById(t.kid);
+      return {
+        id: t.id, kidName: k.name, kidAvatar: k.avatar, title: t.en, titleHi: t.hi,
+        icon: t.icon, stars: t.stars, ago: self.fmtAgo(t.ago),
+        onApprove: function () { self.approveTask(t.id, s.verifyingAs); },
+        onRedo: function () { self.openRedo(t.id); }
+      };
+    });
+    var pQueue = s.tasks.filter(function (t) { return t.state === 'awaiting'; }).map(function (t) {
+      var k = self.kidById(t.kid);
+      return {
+        id: t.id, kidName: k.name, kidAvatar: k.avatar, title: t.en, icon: t.icon, stars: t.stars, ago: self.fmtAgo(t.ago),
+        onApprove: function () { self.approveTask(t.id, s.adults[0].name); },
+        onRedo: function () { self.openRedo(t.id); }
+      };
+    });
+    var verifierChips = ['Dadi', 'Anita didi'].map(function (n) {
+      var active = s.verifyingAs === n;
+      return {
+        name: n, bg: active ? 'var(--teal)' : 'var(--card)', fg: active ? 'var(--on-teal)' : 'var(--ink2)',
+        bd: active ? 'var(--teal)' : 'var(--line)',
+        onPick: function () { self.setState({ verifyingAs: n }); }
+      };
+    });
+    var rd = s.redoDialog;
+    var redoReasons = this.REDO_REASONS.map(function (r) {
+      return { en: r.en, hi: r.hi, onPick: function () { if (rd) self.confirmRedo(rd.taskId, r); } };
+    });
+
+    /* parent */
+    var queueCount = vQueue.length;
+    var redemptionRows = s.redemptions.filter(function (r) { return r.status === 'pending'; }).map(function (r) {
+      var k = self.kidById(r.kid);
+      var rw = self.rewardById(r.rewardId);
+      return {
+        id: r.id, kidName: k.name, kidAvatar: k.avatar, code: r.code,
+        rewardTitle: rw ? rw.en : '', rewardIcon: rw ? rw.icon : 'ticket', price: rw ? rw.price : 0,
+        onApprove: function () { self.approveRedemption(r.id); },
+        onDecline: function () { self.declineRedemption(r.id); }
+      };
+    });
+    var parentNavDefs = [
+      { tab: 'home', glyph: 'home', label: 'Home' },
+      { tab: 'assign', glyph: 'plus', label: 'Assign' },
+      { tab: 'verify', glyph: 'check', label: 'Verify', badge: queueCount },
+      { tab: 'rewards', glyph: 'gift', label: 'Rewards', badge: redemptionRows.length },
+      { tab: 'insights', glyph: 'chart', label: 'Insights' },
+      { tab: 'settings', glyph: 'sliders', label: 'Settings' }
+    ];
+    var mkNav = function (defs, activeTab, setter) {
+      return defs.map(function (d) {
+        var active = activeTab === d.tab;
+        return {
+          tab: d.tab, glyph: d.glyph, label: d.label, en: d.en, hi: d.hi,
+          badge: d.badge || 0, hasBadge: !!d.badge,
+          bg: active ? 'var(--marigold)' : 'transparent',
+          fg: active ? 'var(--on-marigold)' : 'var(--ink2)',
+          onSelect: function () { setter(d.tab); }
+        };
+      });
+    };
+    var dashKids = s.kids.map(function (k) {
+      var kt = s.tasks.filter(function (t) { return t.kid === k.id; });
+      var done = kt.filter(function (t) { return t.state === 'verified'; }).length;
+      return {
+        id: k.id, name: k.name, age: k.age, avatar: k.avatar, stars: k.stars, streak: k.streak,
+        doneCount: done, totalCount: kt.length,
+        pct: kt.length ? Math.round(done / kt.length * 100) + '%' : '0%',
+        tasks: kt.map(function (t) {
+          var chip = { pending: 'To do', awaiting: 'Check it', verified: 'Done ✓', redo: 'Redo' }[t.state];
+          var col = { pending: 'var(--ink2)', awaiting: 'var(--marigold-deep)', verified: 'var(--good)', redo: 'var(--redo)' }[t.state];
+          var cbg = { pending: 'var(--card2)', awaiting: 'var(--marigold-soft)', verified: 'var(--good-soft)', redo: 'var(--redo-soft)' }[t.state];
+          return { title: t.en, icon: t.icon, stars: t.stars, chip: chip, chipCol: col, chipBg: cbg };
+        }),
+        onAssign: function () { self.setState({ parentTab: 'assign', assign: Object.assign({}, s.assign, { step: 2, kidId: k.id }) }); }
+      };
+    });
+
+    /* assign */
+    var a = s.assign;
+    var assignKidChips = s.kids.map(function (k) {
+      var sel = a.kidId === k.id;
+      return {
+        name: k.name, avatar: k.avatar, age: k.age, sel: sel,
+        bd: sel ? 'var(--marigold)' : 'var(--line)', bg: sel ? 'var(--marigold-soft)' : 'var(--card)',
+        onPick: function () { self.setState({ assign: Object.assign({}, self.state.assign, { kidId: k.id, step: 2 }) }); }
+      };
+    });
+    var assignLib = this.LIB.map(function (l) {
+      var sel = a.key === l.key;
+      return {
+        key: l.key, icon: l.icon, title: l.en, defStars: l.stars, sel: sel,
+        bd: sel ? 'var(--marigold)' : 'var(--line)', bg: sel ? 'var(--marigold-soft)' : 'var(--card)',
+        onPick: function () { self.setState({ assign: Object.assign({}, self.state.assign, { key: l.key, stars: l.stars, step: 3 }) }); }
+      };
+    });
+    var customSel = a.key === 'custom';
+    var customIconOpts = ['starTask', 'broom', 'plant', 'socks', 'pet', 'bag'].map(function (ic) {
+      var sel = a.customIcon === ic;
+      return {
+        icon: ic, sel: sel, bd: sel ? 'var(--marigold)' : 'var(--line)', bg: sel ? 'var(--marigold-soft)' : 'var(--card)',
+        onPick: function () { self.setState({ assign: Object.assign({}, self.state.assign, { customIcon: ic }) }); }
+      };
+    });
+    var freqChips = [
+      { id: 'once', label: 'Just once' }, { id: 'daily', label: 'Every day' }, { id: 'weekend', label: 'Weekends' }
+    ].map(function (f) {
+      var sel = a.freq === f.id;
+      return {
+        label: f.label, sel: sel,
+        bg: sel ? 'var(--teal)' : 'var(--card)', fg: sel ? 'var(--on-teal)' : 'var(--ink2)', bd: sel ? 'var(--teal)' : 'var(--line)',
+        onPick: function () { self.setState({ assign: Object.assign({}, self.state.assign, { freq: f.id }) }); }
+      };
+    });
+    var starOpts = [1, 2, 3].map(function (n) {
+      var sel = a.stars === n;
+      var pips = []; for (var i = 0; i < n; i++) pips.push(i);
+      return {
+        n: n, pips: pips, sel: sel,
+        bg: sel ? 'var(--marigold-soft)' : 'var(--card)', bd: sel ? 'var(--marigold)' : 'var(--line)',
+        onPick: function () { self.setState({ assign: Object.assign({}, self.state.assign, { stars: n }) }); }
+      };
+    });
+    var aKid = a.kidId ? this.kidById(a.kidId) : null;
+    var aLib = null;
+    this.LIB.forEach(function (l) { if (l.key === a.key) aLib = l; });
+    var canSubmit = !!(a.kidId && a.key && (a.key !== 'custom' || a.customName.trim()));
+
+    /* rewards manager */
+    var ar = s.addReward;
+    var rewardRows = s.rewards.map(function (r) {
+      return {
+        id: r.id, title: r.en, icon: r.icon, price: r.price,
+        onInc: function () {
+          self.setState({ rewards: s.rewards.map(function (x) { return x.id === r.id ? Object.assign({}, x, { price: Math.min(99, x.price + 1) }) : x; }) });
+        },
+        onDec: function () {
+          self.setState({ rewards: s.rewards.map(function (x) { return x.id === r.id ? Object.assign({}, x, { price: Math.max(1, x.price - 1) }) : x; }) });
+        }
+      };
+    });
+    var newIconOpts = ['ticket', 'screen', 'meal', 'kite', 'moon', 'movie'].map(function (ic) {
+      var sel = ar.icon === ic;
+      return {
+        icon: ic, sel: sel, bd: sel ? 'var(--marigold)' : 'var(--line)', bg: sel ? 'var(--marigold-soft)' : 'var(--card)',
+        onPick: function () { self.setState({ addReward: Object.assign({}, ar, { icon: ic }) }); }
+      };
+    });
+
+    /* insights */
+    var h = s.history;
+    var maxC = Math.max.apply(null, h.completed.concat([1]));
+    var chartDays = this.DAYS.map(function (d, i) {
+      return {
+        label: d.en, c: h.completed[i], v: h.verified[i],
+        cH: Math.round(h.completed[i] / maxC * 104) + 'px',
+        vH: Math.round(h.verified[i] / maxC * 104) + 'px',
+        isToday: i === self.TODAY_IDX
+      };
+    });
+    var avgDelay = Math.round(h.delays.reduce(function (x, y) { return x + y; }, 0) / h.delays.length);
+    var delayWarn = avgDelay > 60;
+    var kidTrends = s.kids.map(function (k) {
+      var maxT = Math.max.apply(null, k.trend.concat([1]));
+      return {
+        name: k.name, avatar: k.avatar,
+        total: k.trend.reduce(function (x, y) { return x + y; }, 0),
+        bars: k.trend.map(function (v, i) { return { h: Math.max(8, Math.round(v / maxT * 44)) + 'px', isToday: i === self.TODAY_IDX }; })
+      };
+    });
+
+    /* settings */
+    var roleLabels = { parent: 'Parent', grandparent: 'Grandparent · दादी', helper: 'House help · दीदी' };
+    var members = s.kids.map(function (k) {
+      return { name: k.name, avatar: k.avatar, roleLabel: 'Kid · ' + k.age + ' yrs' };
+    }).concat(s.adults.map(function (ad) {
+      return { name: ad.name, avatar: ad.avatar, roleLabel: roleLabels[ad.role] || ad.role };
+    }));
+    var themeOpts = [
+      { id: 'light', label: 'Light' }, { id: 'dark', label: 'Dark' }, { id: 'system', label: 'Auto' }
+    ].map(function (t) {
+      var sel = s.theme === t.id;
+      return {
+        label: t.label, sel: sel,
+        bg: sel ? 'var(--teal)' : 'transparent', fg: sel ? 'var(--on-teal)' : 'var(--ink2)',
+        onPick: function () { self.setState({ theme: t.id }); }
+      };
+    });
+    var langOpts = [
+      { id: 'en', label: 'English' }, { id: 'hi', label: 'हिंदी' }
+    ].map(function (l) {
+      var sel = s.lang === l.id;
+      return {
+        label: l.label, sel: sel,
+        bg: sel ? 'var(--teal)' : 'transparent', fg: sel ? 'var(--on-teal)' : 'var(--ink2)',
+        onPick: function () { self.setState({ lang: l.id }); }
+      };
+    });
+
+    /* onboarding */
+    var ob = s.ob;
+    var obKid = ob.kids[Math.min(ob.kidIdx, ob.kids.length - 1)] || ob.kids[0];
+    var obDots = [0, 1, 2].map(function (i) { return { on: ob.slide === i ? 'var(--marigold)' : 'var(--card2)' }; });
+    var avatarNames = ['tiger', 'peacock', 'elephant', 'parrot', 'monkey', 'panda'];
+    var obAvatarOpts = avatarNames.map(function (av) {
+      var sel = obKid && obKid.avatar === av;
+      return {
+        icon: av, sel: sel, bd: sel ? 'var(--marigold)' : 'var(--line)', bg: sel ? 'var(--marigold-soft)' : 'var(--card)',
+        onPick: function () {
+          var kids2 = ob.kids.map(function (k, i) { return i === ob.kidIdx ? Object.assign({}, k, { avatar: av }) : k; });
+          self.setState({ ob: Object.assign({}, ob, { kids: kids2 }) });
+        }
+      };
+    });
+    var obGoalOpts = s.rewards.map(function (r) {
+      var sel = obKid && obKid.goalId === r.id;
+      return {
+        icon: r.icon, title: r.en, price: r.price, sel: sel,
+        bd: sel ? 'var(--teal)' : 'var(--line)', bg: sel ? 'var(--teal-soft)' : 'var(--card)',
+        onPick: function () {
+          var kids2 = ob.kids.map(function (k, i) { return i === ob.kidIdx ? Object.assign({}, k, { goalId: r.id }) : k; });
+          self.setState({ ob: Object.assign({}, ob, { kids: kids2 }) });
+        }
+      };
+    });
+    var obRoleNames = { parent: 'Parent', grandparent: 'Dadi / Nana', helper: 'Didi / Help' };
+    var obKidRows = ob.kids.map(function (k, i) {
+      return {
+        name: k.name, age: k.age, avatar: k.avatar,
+        onName: function (e) {
+          var kids2 = ob.kids.map(function (x, j) { return j === i ? Object.assign({}, x, { name: e.target.value }) : x; });
+          self.setState({ ob: Object.assign({}, ob, { kids: kids2 }) });
+        },
+        onAgeUp: function () {
+          var kids2 = ob.kids.map(function (x, j) { return j === i ? Object.assign({}, x, { age: Math.min(15, x.age + 1) }) : x; });
+          self.setState({ ob: Object.assign({}, ob, { kids: kids2 }) });
+        },
+        onAgeDown: function () {
+          var kids2 = ob.kids.map(function (x, j) { return j === i ? Object.assign({}, x, { age: Math.max(5, x.age - 1) }) : x; });
+          self.setState({ ob: Object.assign({}, ob, { kids: kids2 }) });
+        }
+      };
+    });
+    var obAdultRows = ob.adults.map(function (ad, i) {
+      return {
+        name: ad.name, roleLabel: obRoleNames[ad.role],
+        roles: ['parent', 'grandparent', 'helper'].map(function (ro) {
+          var sel = ad.role === ro;
+          return {
+            label: obRoleNames[ro], sel: sel,
+            bg: sel ? 'var(--teal)' : 'var(--card)', fg: sel ? 'var(--on-teal)' : 'var(--ink2)', bd: sel ? 'var(--teal)' : 'var(--line)',
+            onPick: function () {
+              var ads = ob.adults.map(function (x, j) { return j === i ? Object.assign({}, x, { role: ro }) : x; });
+              self.setState({ ob: Object.assign({}, ob, { adults: ads }) });
+            }
+          };
+        }),
+        onName: function (e) {
+          var ads = ob.adults.map(function (x, j) { return j === i ? Object.assign({}, x, { name: e.target.value }) : x; });
+          self.setState({ ob: Object.assign({}, ob, { adults: ads }) });
+        }
+      };
+    });
+    var obLangOpts = [
+      { id: 'en', label: 'English' }, { id: 'hi', label: 'हिंदी' }
+    ].map(function (l) {
+      var sel = ob.lang === l.id;
+      return {
+        label: l.label, sel: sel,
+        bg: sel ? 'var(--teal)' : 'var(--card)', fg: sel ? 'var(--on-teal)' : 'var(--ink2)', bd: sel ? 'var(--teal)' : 'var(--line)',
+        onPick: function () { self.setState({ ob: Object.assign({}, ob, { lang: l.id }) }); }
+      };
+    });
+
+    return {
+      /* global */
+      mascotName: mascot,
+      starDots: this.starDots,
+      isKid: isKid, isParent: isParent, isVerifier: isVerifier, isOnboarding: isOnboarding,
+      roleTabs: roleTabs,
+      themeGlyph: this.isDark() ? 'sun' : 'moon',
+      onToggleTheme: function () { self.toggleTheme(); },
+      toastShow: !!s.toast, toastMsg: s.toast || '',
+
+      /* auth */
+      isAuth: s.phase === 'auth',
+      authIsPhone: s.phase === 'auth' && s.auth.step === 'email',
+      authIsOtp: s.phase === 'auth' && s.auth.step === 'otp',
+      authPhone: s.auth.email,
+      onAuthPhone: function (e) {
+        var v = e.target.value.slice(0, 60);
+        self.setState({ auth: Object.assign({}, self.state.auth, { email: v, error: null }) });
+      },
+      onPhoneKey: function (e) { if (e.key === 'Enter') self.sendOtp(); },
+      hasAuthError: !!s.auth.error, authError: s.auth.error || '',
+      authSending: s.auth.sending,
+      sendLabel: s.auth.sending ? 'Sending code…' : 'Get code →',
+      onSendOtp: function () { if (!self.state.auth.sending) self.sendOtp(); },
+      onFillDemo: function () { self.setState({ auth: Object.assign({}, self.state.auth, { email: 'deeps@gmail.com', error: null }) }); },
+      authMasked: s.auth.email,
+      onAuthBack: function () {
+        self._resendToken++;
+        self.setState({ auth: Object.assign({}, self.state.auth, { step: 'email', otp: '', error: null, verifying: false, resendIn: 0 }) });
+      },
+      authOtp: s.auth.otp,
+      onAuthOtp: function (e) {
+        var v = e.target.value.replace(/\D/g, '').slice(0, 4);
+        self.setState({ auth: Object.assign({}, self.state.auth, { otp: v, error: null }) }, function () {
+          if (v.length === 4) self.verifyOtp();
+        });
+      },
+      authVerifying: s.auth.verifying,
+      verifyLabel: s.auth.verifying ? 'Checking…' : 'Verify →',
+      onVerifyOtp: function () { self.verifyOtp(); },
+      canResend: s.auth.resendIn === 0 && !s.auth.verifying,
+      resendLabel: s.auth.resendIn > 0 ? 'Resend code in ' + s.auth.resendIn + 's' : 'Resend code',
+      resendFg: s.auth.resendIn === 0 && !s.auth.verifying ? 'var(--teal-text)' : 'var(--ink3)',
+      onResend: function () { self.resendOtp(); },
+      onLogout: function () { self.logout(); },
+
+      /* kid */
+      kidName: kid.name, kidAvatar: kid.avatar, kidStreak: kid.streak,
+      taraTodayMood: doneCount === kidTasks.length && kidTasks.length ? 'cheer' : 'happy',
+      isKidToday: isKid && s.kidTab === 'today',
+      isKidWallet: isKid && s.kidTab === 'wallet',
+      isKidShop: isKid && s.kidTab === 'shop',
+      isKidGarden: isKid && s.kidTab === 'garden',
+      isKidStreak: isKid && s.kidTab === 'streak',
+      kidNavItems: mkNav(kidNavDefs, s.kidTab, function (tab) { self.setState({ kidTab: tab }); }).map(function (n) {
+        n.bg = n.bg === 'transparent' ? 'transparent' : 'var(--marigold)'; return n;
+      }),
+      onOpenStreak: function () { self.setState({ kidTab: 'streak' }); },
+      onGoShop: function () { self.setState({ kidTab: 'shop' }); },
+      onBackToday: function () { self.setState({ kidTab: 'today' }); },
+      todayTasks: todayTasks, todayDone: doneCount, todayTotal: kidTasks.length,
+      todayPct: (kidTasks.length ? Math.round(doneCount / kidTasks.length * 100) : 0) + '%',
+      allDone: kidTasks.length === 0,
+
+      /* done flow */
+      doneActive: !!df,
+      doneIsCamera: !!df && df.step === 'camera',
+      doneIsFlash: !!df && df.step === 'flash',
+      doneIsCeleb: !!df && df.step === 'celebrate',
+      doneTitle: doneTask ? (hi ? doneTask.hi : doneTask.en) : '',
+      doneIcon: doneTask ? doneTask.icon : 'starTask',
+      onSnap: function () { self.snapPhoto(); },
+      onDoneClose: function () { self.closeDone(); },
+      onDoneFinish: function () { self.finishDone(); },
+
+      /* celebration */
+      celebActive: !!c,
+      celebIsApprove: !!c && c.type === 'approve',
+      celebIsLevel: !!c && c.type === 'levelup',
+      celebIsFamily: !!c && c.type === 'family',
+      celebIsCoupon: !!c && c.type === 'coupon',
+      celebText: c && c.text ? c.text : '',
+      celebSub: c && c.sub ? c.sub : '',
+      celebStage: String(stageIdxC),
+      celebStageName: this.STAGES[stageIdxC].en,
+      celebStageNameHi: this.STAGES[stageIdxC].hi,
+      celebKidName: c && c.kidName ? c.kidName : '',
+      celebCode: c && c.code ? c.code : '',
+      celebRewardTitle: c && c.rewardTitle ? c.rewardTitle : '',
+      celebRewardIcon: c && c.rewardIcon ? c.rewardIcon : 'ticket',
+      celebFamily: s.kids.concat(s.adults).slice(0, 6).map(function (m, i) { return { icon: m.avatar, delay: (i * 0.07) + 's' }; }),
+      onCelebClose: function () { self.setState({ celebration: null }); },
+      weekStars: s.weekStars, weekGoalVal: weekGoal,
+
+      /* wallet + shop */
+      walletStars: kid.stars, walletLifetime: kid.lifetime,
+      hasPendingHalves: pendingCount > 0, pendingHalfText: pendingHalfText,
+      goalTitle: hi ? goal.hi : goal.en, goalIcon: goal.icon, goalPrice: goal.price,
+      goalPct: goalPct + '%', goalLeft: Math.max(0, goal.price - kid.stars),
+      goalReady: kid.stars >= goal.price,
+      myCoupons: myCoupons, hasCoupons: myCoupons.length > 0,
+      shopItems: shopItems,
+      shopConfirmActive: !!sc,
+      confirmTitle: scReward ? (hi ? scReward.hi : scReward.en) : '',
+      confirmIcon: scReward ? scReward.icon : 'ticket',
+      confirmPrice: scReward ? scReward.price : 0,
+      onConfirmRedeem: function () { self.confirmRedeem(); },
+      onCancelRedeem: function () { self.setState({ shopConfirm: null }); },
+
+      /* garden + streak */
+      gardenStage: String(stageIdx),
+      gardenStageName: hi ? this.STAGES[stageIdx].hi : this.STAGES[stageIdx].en,
+      gardenPct: gardenPct + '%',
+      gardenLeft: Math.max(0, nextAt - kid.lifetime),
+      gardenMax: stageIdx >= 3,
+      gardenNextName: stageIdx >= 3 ? '' : (hi ? this.STAGES[stageIdx + 1].hi : this.STAGES[stageIdx + 1].en),
+      stagePath: stagePath,
+      streakDaysArr: streakDaysArr, bestStreak: kid.best,
+
+      /* verifier */
+      vQueue: vQueue, pQueue: pQueue, vEmpty: vQueue.length === 0, vCount: vQueue.length,
+      verifyingAs: s.verifyingAs, verifierChips: verifierChips,
+      redoActive: !!rd, redoReasons: redoReasons,
+      onRedoCancel: function () { self.setState({ redoDialog: null }); },
+
+      /* parent */
+      isParentHome: isParent && s.parentTab === 'home',
+      isParentAssign: isParent && s.parentTab === 'assign',
+      isParentVerify: isParent && s.parentTab === 'verify',
+      isParentRewards: isParent && s.parentTab === 'rewards',
+      isParentInsights: isParent && s.parentTab === 'insights',
+      isParentSettings: isParent && s.parentTab === 'settings',
+      parentNavItems: mkNav(parentNavDefs, s.parentTab, function (tab) { self.setState({ parentTab: tab }); }),
+      parentName: s.adults[0].name,
+      queueCount: queueCount, hasQueue: queueCount > 0,
+      familyStreak: s.familyStreak,
+      weekPct: Math.min(100, Math.round(s.weekStars / weekGoal * 100)) + '%',
+      weekGoalMet: s.weekStars >= weekGoal,
+      dashKids: dashKids,
+      onGoVerify: function () { self.setState({ parentTab: 'verify' }); },
+      onGoAssign: function () { self.setState({ parentTab: 'assign' }); },
+
+      /* assign */
+      assignStep: a.step,
+      assignIs1: a.step === 1, assignIs2: a.step === 2, assignIs3: a.step === 3,
+      assignKidChips: assignKidChips, assignLib: assignLib,
+      customSel: customSel, customIconOpts: customIconOpts,
+      assignCustomName: a.customName,
+      onCustomName: function (e) { self.setState({ assign: Object.assign({}, self.state.assign, { customName: e.target.value }) }); },
+      onPickCustom: function () { self.setState({ assign: Object.assign({}, self.state.assign, { key: 'custom', stars: 1, step: 3 }) }); },
+      freqChips: freqChips, starOpts: starOpts,
+      assignKidName: aKid ? aKid.name : '', assignKidAvatar: aKid ? aKid.avatar : 'tiger',
+      assignChoreTitle: customSel ? (a.customName || 'Custom chore') : (aLib ? aLib.en : ''),
+      assignChoreIcon: customSel ? a.customIcon : (aLib ? aLib.icon : 'starTask'),
+      canSubmit: canSubmit,
+      submitBg: canSubmit ? 'var(--marigold)' : 'var(--card2)',
+      submitFg: canSubmit ? 'var(--on-marigold)' : 'var(--ink3)',
+      submitSh: canSubmit ? '0 5px 0 var(--marigold-deep)' : 'none',
+      onSubmitAssign: function () { self.submitAssign(); },
+      onAssignBack: function () { self.setState({ assign: Object.assign({}, self.state.assign, { step: Math.max(1, self.state.assign.step - 1) }) }); },
+
+      /* rewards manager */
+      rewardRows: rewardRows,
+      redemptionRows: redemptionRows, hasRedemptions: redemptionRows.length > 0,
+      addOpen: ar.open,
+      onOpenAdd: function () { self.setState({ addReward: Object.assign({}, ar, { open: true }) }); },
+      onCloseAdd: function () { self.setState({ addReward: { open: false, title: '', icon: 'ticket', price: 10 } }); },
+      newTitle: ar.title,
+      onNewTitle: function (e) { self.setState({ addReward: Object.assign({}, self.state.addReward, { title: e.target.value }) }); },
+      newPrice: ar.price,
+      onNewPriceUp: function () { self.setState({ addReward: Object.assign({}, self.state.addReward, { price: Math.min(99, self.state.addReward.price + 1) }) }); },
+      onNewPriceDown: function () { self.setState({ addReward: Object.assign({}, self.state.addReward, { price: Math.max(1, self.state.addReward.price - 1) }) }); },
+      newIconOpts: newIconOpts,
+      canSaveReward: !!ar.title.trim(),
+      onSaveReward: function () {
+        var arr = self.state.addReward;
+        if (!arr.title.trim()) return;
+        self.setState({
+          rewards: self.state.rewards.concat([{ id: 'rw' + Date.now(), en: arr.title.trim(), hi: arr.title.trim(), icon: arr.icon, price: arr.price }]),
+          addReward: { open: false, title: '', icon: 'ticket', price: 10 }
+        });
+        self.toast('Reward added ✦');
+      },
+
+      /* insights */
+      chartDays: chartDays,
+      avgDelayText: Math.floor(avgDelay / 60) ? Math.floor(avgDelay / 60) + 'h ' + (avgDelay % 60) + 'm' : avgDelay + ' min',
+      delayWarn: delayWarn,
+      kidTrends: kidTrends,
+      topChoreTitle: 'Clear your plate', topChoreIcon: 'plate', topChoreCount: 6,
+
+      /* settings */
+      members: members, themeOpts: themeOpts, langOpts: langOpts,
+      goalVal: weekGoal,
+      onGoalUp: function () { self.setState({ weekGoalOverride: weekGoal + 5 }); },
+      onGoalDown: function () { self.setState({ weekGoalOverride: Math.max(10, weekGoal - 5) }); },
+      onAddMember: function () { self.toast('Invites are mocked in this demo'); },
+
+      /* onboarding */
+      obIntro: isOnboarding && ob.step === 'intro',
+      obFamily: isOnboarding && ob.step === 'family',
+      obKidPick: isOnboarding && ob.step === 'kidpick',
+      obSlide1: ob.slide === 0, obSlide2: ob.slide === 1, obSlide3: ob.slide === 2,
+      obDots: obDots,
+      obNextLabel: ob.slide < 2 ? 'Next' : "Let's set up",
+      onObNext: function () {
+        if (ob.slide < 2) self.setState({ ob: Object.assign({}, ob, { slide: ob.slide + 1 }) });
+        else self.setState({ ob: Object.assign({}, ob, { step: 'family' }) });
+      },
+      onObSkip: function () {
+        self.setState({ phase: 'app', role: 'kid', activeKidId: 'aarav' });
+        self.toast('Demo family loaded ✦');
+      },
+      obKidRows: obKidRows, obAdultRows: obAdultRows, obLangOpts: obLangOpts,
+      onObFamilyNext: function () { self.setState({ ob: Object.assign({}, ob, { step: 'kidpick', kidIdx: 0 }) }); },
+      onObFamilyBack: function () { self.setState({ ob: Object.assign({}, ob, { step: 'intro', slide: 2 }) }); },
+      obPickName: obKid ? obKid.name : '',
+      obKidStepText: (ob.kidIdx + 1) + ' of ' + ob.kids.length,
+      obAvatarOpts: obAvatarOpts, obGoalOpts: obGoalOpts,
+      obKidNextLabel: ob.kidIdx < ob.kids.length - 1 ? 'Next kid →' : "Chalo, let's go!",
+      onObKidNext: function () {
+        if (ob.kidIdx < ob.kids.length - 1) {
+          self.setState({ ob: Object.assign({}, ob, { kidIdx: ob.kidIdx + 1 }) });
+        } else {
+          var kids = self.state.kids.map(function (k) {
+            var draft = null;
+            ob.kids.forEach(function (d) { if (d.id === k.id) draft = d; });
+            return draft ? Object.assign({}, k, { name: draft.name || k.name, age: draft.age, avatar: draft.avatar, goalId: draft.goalId }) : k;
+          });
+          var adults = self.state.adults.map(function (adu) {
+            var draft = null;
+            ob.adults.forEach(function (d) { if (d.id === adu.id) draft = d; });
+            return draft ? Object.assign({}, adu, { name: draft.name || adu.name, role: draft.role }) : adu;
+          });
+          self.setState({ kids: kids, adults: adults, lang: ob.lang, phase: 'app', role: 'kid', activeKidId: kids[0].id, kidTab: 'today' });
+          self.toast('Welcome to Sitara ✦');
+        }
+      },
+      onObKidBack: function () {
+        if (ob.kidIdx > 0) self.setState({ ob: Object.assign({}, ob, { kidIdx: ob.kidIdx - 1 }) });
+        else self.setState({ ob: Object.assign({}, ob, { step: 'family' }) });
+      }
+    };
+  }
+}
+
+</script>
+</body>
+</html>

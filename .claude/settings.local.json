@@ -26,7 +26,10 @@
       "Bash(git config *)",
       "Bash(kill 17305)",
       "Bash(pkill -f \"vite\")",
-      "Bash(lsof -ti:5173)"
+      "Bash(lsof -ti:5173)",
+      "Bash(git add *)",
+      "Bash(node ./node_modules/typescript/bin/tsc --noEmit)",
+      "Bash(echo \"exit: $?\")"
     ]
   }
 }
