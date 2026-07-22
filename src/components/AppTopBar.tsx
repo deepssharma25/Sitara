@@ -7,6 +7,7 @@ import { useSettings } from "@/app/SettingsProvider";
 import { useRole, type ViewRole } from "@/app/RoleProvider";
 import { LANGUAGES } from "@/i18n";
 import { Glyph } from "@/icons";
+import { KidSwitcher } from "./KidSwitcher";
 
 const ROLES: { role: ViewRole; label: string }[] = [
   { role: "kid", label: "Kid" },
@@ -62,6 +63,9 @@ export function AppTopBar() {
           );
         })}
       </div>
+
+      {/* In kid mode, who's playing — each child enters their own screens */}
+      {role === "kid" && <KidSwitcher />}
 
       <div style={{ flex: 1, minWidth: 0 }} />
       <LanguagePicker buttonStyle={{ ...iconBtn, minWidth: 36, width: 36, padding: 0, flexShrink: 0 }} />

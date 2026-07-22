@@ -55,6 +55,7 @@ export interface Kid {
   streak: number;
   best: number;
   weekMap: boolean[]; // 7 days, Mon..Sun — did a chore that day
+  pin?: string; // optional 4-digit lock so an older child's screens stay private
 }
 
 export interface Adult {

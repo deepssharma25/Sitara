@@ -106,6 +106,7 @@ interface KidRow {
   streak: number;
   best: number;
   week_map: boolean[] | null;
+  pin: string | null;
 }
 
 function mapKid(k: KidRow): Kid {
@@ -120,6 +121,7 @@ function mapKid(k: KidRow): Kid {
     streak: k.streak,
     best: k.best,
     weekMap: k.week_map ?? [false, false, false, false, false, false, false],
+    pin: k.pin ?? undefined,
   };
 }
 
@@ -281,6 +283,18 @@ export function createSupabaseRepo(): SitaraRepo {
       const { data, error } = await db
         .from("kids")
         .update({ goal_id: rewardId })
+        .eq("id", kidId)
+        .select("*")
+        .single();
+      if (error) throw error;
+      return mapKid(data as KidRow);
+    },
+
+    async setKidPin(kidId, pin) {
+      const db = requireClient();
+      const { data, error } = await db
+        .from("kids")
+        .update({ pin })
         .eq("id", kidId)
         .select("*")
         .single();

@@ -79,6 +79,9 @@ export interface SitaraRepo {
   /** Set the kid's chosen reward goal (the one the Wallet progress bar tracks). */
   setGoal(kidId: string, rewardId: string): Promise<Kid>;
 
+  /** Set or clear a child's optional 4-digit profile PIN (null clears it). */
+  setKidPin(kidId: string, pin: string | null): Promise<Kid>;
+
   /**
    * Adult verifies a chore: full star lands — credits the kid's spendable AND
    * lifetime stars, marks the task verified (cheer from `byName`), and reports

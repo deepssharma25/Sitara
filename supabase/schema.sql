@@ -44,7 +44,8 @@ create table if not exists kids (
   goal_id text,
   streak int not null default 0,
   best int not null default 0,
-  week_map jsonb not null default '[false,false,false,false,false,false,false]'
+  week_map jsonb not null default '[false,false,false,false,false,false,false]',
+  pin text
 );
 create index if not exists kids_family_idx on kids (family_id);
 

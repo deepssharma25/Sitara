@@ -12,6 +12,7 @@ import type { Reward } from "@/domain/types";
 import { Glyph, Icon, Tara } from "@/icons";
 import { Star, useLoc } from "@/components/ui";
 import { limitState } from "@/domain/economy";
+import { daysToAfford, weekStarsForKid } from "@/domain/insights";
 import type { LimitPeriod } from "@/domain/types";
 import { useT, useQuote } from "@/i18n";
 
@@ -21,7 +22,7 @@ interface CouponState {
 }
 
 export function RewardShop() {
-  const { activeKid, rewards, redemptionsForActiveKid: redemptions, redeemReward, setGoal } = useAppData();
+  const { activeKid, rewards, redemptionsForActiveKid: redemptions, activity, redeemReward, setGoal } = useAppData();
   const t = useT();
   const quote = useQuote("shop", activeKid?.name);
   const toast = useToast();
@@ -34,6 +35,8 @@ export function RewardShop() {
   if (!activeKid) return null;
   const balance = activeKid.stars;
   const affordableCount = sorted.filter((r) => balance >= r.price).length;
+  // Recent earning pace → a gentle "about N days away" projection per reward.
+  const weekStars = weekStarsForKid(activeKid.id, activity);
 
   async function doRedeem() {
     if (!confirm) return;
@@ -93,6 +96,7 @@ export function RewardShop() {
                   lockedUntil={lock?.blocked ? lock.per : null}
                   isGoal={activeKid.goalId === r.id}
                   balance={balance}
+                  projectDays={afford ? null : daysToAfford(r.price - balance, weekStars)}
                   onGet={() => afford && !lock?.blocked && setConfirm(r)}
                   onGoal={() => makeGoal(r)}
                 />
@@ -138,6 +142,7 @@ function LaneRow({
   lockedUntil,
   isGoal,
   balance,
+  projectDays,
   onGet,
   onGoal,
 }: {
@@ -146,6 +151,7 @@ function LaneRow({
   lockedUntil: LimitPeriod | null;
   isGoal: boolean;
   balance: number;
+  projectDays: number | null;
   onGet: () => void;
   onGoal: () => void;
 }) {
@@ -202,6 +208,12 @@ function LaneRow({
               {isGoal ? t("shop.myGoalToggle") : t("shop.setAsGoal")}
             </button>
           </div>
+          {/* Gentle planning nudge: how close, in time, at the child's own pace */}
+          {!lockedUntil && projectDays != null && (
+            <div style={{ marginTop: 6, display: "flex", alignItems: "center", gap: 5, fontWeight: 700, fontSize: 11.5, color: "var(--teal-text)", lineHeight: 1.25 }}>
+              {t("shop.daysAtPace", { n: projectDays })}
+            </div>
+          )}
         </div>
         {lockedUntil ? (
           <span style={{ flexShrink: 0, maxWidth: 120, textAlign: "center", fontWeight: 800, fontSize: 11.5, lineHeight: 1.25, color: "var(--ink3)", background: "var(--card2)", border: "2px dashed var(--line)", borderRadius: 12, padding: "8px 10px" }}>

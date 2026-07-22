@@ -153,6 +153,16 @@ export function createMockRepo(): SitaraRepo {
       return delay(updatedKid);
     },
 
+    async setKidPin(kidId, pin) {
+      const snap = load();
+      const kid = snap.kids.find((k) => k.id === kidId);
+      if (!kid) throw new Error("Kid not found");
+      const updatedKid = { ...kid, pin: pin ?? undefined };
+      snap.kids = snap.kids.map((k) => (k.id === kidId ? updatedKid : k));
+      save(snap);
+      return delay(updatedKid);
+    },
+
     async verifyTask(taskId, byName, praise): Promise<VerifyResult> {
       const snap = load();
       const task = snap.tasks.find((t) => t.id === taskId);

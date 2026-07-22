@@ -29,7 +29,11 @@
       "Bash(lsof -ti:5173)",
       "Bash(git add *)",
       "Bash(node ./node_modules/typescript/bin/tsc --noEmit)",
-      "Bash(echo \"exit: $?\")"
+      "Bash(echo \"exit: $?\")",
+      "Bash(echo \"typecheck exit: $?\")",
+      "Bash(node /private/tmp/claude-501/-Users-deeps-Documents-Claude-design-handoff-sitara/acaafc57-18ef-4d05-a177-0e6245719ecf/scratchpad/strings7.mjs)",
+      "Bash(node /private/tmp/claude-501/-Users-deeps-Documents-Claude-design-handoff-sitara/acaafc57-18ef-4d05-a177-0e6245719ecf/scratchpad/strings8.mjs)",
+      "Bash(node /private/tmp/claude-501/-Users-deeps-Documents-Claude-design-handoff-sitara/acaafc57-18ef-4d05-a177-0e6245719ecf/scratchpad/strings10.mjs)"
     ]
   }
 }
