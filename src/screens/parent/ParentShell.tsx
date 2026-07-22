@@ -18,17 +18,30 @@ export function ParentShell() {
   const [section, setSection] = useState<Section>("home");
   const [assignKid, setAssignKid] = useState<string | undefined>(undefined);
   const t = useT();
-  const { loading, error, awaitingTasks, redemptions } = useAppData();
+  const { loading, error, awaitingTasks, redemptions, can } = useAppData();
 
   const pendingCoupons = redemptions.filter((r) => r.status === "pending").length;
 
+  /* Roles are permissions, not labels: a helper verifies but never tunes the
+     star economy, so tabs they cannot use simply aren't there. */
   const items: NavItem[] = [
     { id: "home", glyph: "home", label: t("p.nav.home"), ariaLabel: t("p.nav.home") },
-    { id: "verify", glyph: "check", label: t("p.nav.verify"), ariaLabel: t("p.nav.verify"), badge: awaitingTasks.length || undefined },
-    { id: "assign", glyph: "plus", label: t("p.nav.assign"), ariaLabel: t("p.nav.assign") },
-    { id: "rewards", glyph: "gift", label: t("p.nav.rewards"), ariaLabel: t("p.nav.rewards"), badge: pendingCoupons || undefined },
+    ...(can.verify
+      ? [{ id: "verify", glyph: "check", label: t("p.nav.verify"), ariaLabel: t("p.nav.verify"), badge: awaitingTasks.length || undefined } as NavItem]
+      : []),
+    ...(can.assign
+      ? [{ id: "assign", glyph: "plus", label: t("p.nav.assign"), ariaLabel: t("p.nav.assign") } as NavItem]
+      : []),
+    ...(can.manageRewards
+      ? [{ id: "rewards", glyph: "gift", label: t("p.nav.rewards"), ariaLabel: t("p.nav.rewards"), badge: pendingCoupons || undefined } as NavItem]
+      : []),
     { id: "profile", glyph: "users", label: t("p.nav.profile"), ariaLabel: t("p.nav.profile") },
   ];
+
+  // If the acting adult changes to someone without rights to the open tab,
+  // fall back to Home rather than showing a screen they can't use.
+  const allowed = new Set(items.map((i) => i.id));
+  const current: Section = allowed.has(section) ? section : "home";
 
   function goAssign(kidId?: string) {
     setAssignKid(kidId);
@@ -38,7 +51,7 @@ export function ParentShell() {
   return (
     <ShellLayout
       items={items}
-      activeId={section}
+      activeId={current}
       onSelect={(id) => {
         if (id === "assign") setAssignKid(undefined);
         setSection(id as Section);
@@ -58,13 +71,13 @@ export function ParentShell() {
             <Tara mood="wait" size={100} />
             <p style={{ ...msg, color: "var(--redo)" }}>{error}</p>
           </Centered>
-        ) : section === "home" ? (
+        ) : current === "home" ? (
           <Dashboard onVerify={() => setSection("verify")} onAssign={goAssign} />
-        ) : section === "verify" ? (
+        ) : current === "verify" ? (
           <VerificationQueue />
-        ) : section === "assign" ? (
+        ) : current === "assign" ? (
           <AssignChore presetKidId={assignKid} onDone={() => setSection("home")} />
-        ) : section === "rewards" ? (
+        ) : current === "rewards" ? (
           <RewardsManager />
         ) : (
           <Settings />

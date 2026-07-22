@@ -55,7 +55,9 @@ create table if not exists rewards (
   -- column per language) so adding a language never needs a migration.
   title jsonb not null,
   icon text not null,
-  price int not null
+  price int not null,
+  limit_count int,               -- how many times per period (null = no limit)
+  limit_per text check (limit_per in ('day', 'week', 'month'))
 );
 create index if not exists rewards_family_idx on rewards (family_id);
 
@@ -66,10 +68,16 @@ create table if not exists tasks (
   icon text not null,
   title jsonb not null,          -- localized, see rewards.title
   stars int not null check (stars between 1 and 3),
-  freq text not null check (freq in ('once', 'daily', 'weekend')),
+  freq text not null check (freq in ('once', 'repeats')),
+  days int[],                    -- exact weekdays (0=Mon..6=Sun) when freq='repeats'
+  on_date date,                  -- the day a one-time chore is due
+  starts_on date,                -- first day a repeating chore runs
+  ends_on date,                  -- last day it runs (open-ended if null)
+  remind_at text,                -- "HH:MM" routine time, optional
   state text not null default 'pending' check (state in ('pending', 'awaiting', 'verified', 'redo')),
   verified_by text,
   redo_note jsonb,               -- localized friendly note
+  praise jsonb,                  -- localized word of praise on approval
   completed_at timestamptz,
   photo_url text,
   created_at timestamptz not null default now()
@@ -88,6 +96,20 @@ create table if not exists redemptions (
 );
 create index if not exists redemptions_family_idx on redemptions (family_id);
 create index if not exists redemptions_kid_idx on redemptions (kid_id);
+
+-- Timestamped activity log: every completion / verification / redo, stamped
+-- with the exact time it happened. Powers the weekly view and wait-time reads.
+create table if not exists events (
+  id text primary key,
+  family_id uuid not null references families (id) on delete cascade,
+  kid_id text not null references kids (id) on delete cascade,
+  task_id text references tasks (id) on delete set null,
+  type text not null check (type in ('assigned', 'completed', 'verified', 'redo')),
+  at timestamptz not null default now(),
+  stars int not null default 0
+);
+create index if not exists events_family_idx on events (family_id);
+create index if not exists events_kid_at_idx on events (kid_id, at);
 
 -- ---- Helper: family_id of the signed-in user ------------------------------
 
@@ -108,6 +130,7 @@ alter table kids     enable row level security;
 alter table rewards  enable row level security;
 alter table tasks    enable row level security;
 alter table redemptions enable row level security;
+alter table events   enable row level security;
 
 -- Adults can read/write only rows in their own family.
 create policy family_rw on families
@@ -125,6 +148,8 @@ create policy rewards_rw on rewards
 create policy tasks_rw on tasks
   for all using (family_id = current_family_id()) with check (family_id = current_family_id());
 create policy redemptions_rw on redemptions
+  for all using (family_id = current_family_id()) with check (family_id = current_family_id());
+create policy events_rw on events
   for all using (family_id = current_family_id()) with check (family_id = current_family_id());
 
 -- ---- Storage bucket for chore proof photos --------------------------------

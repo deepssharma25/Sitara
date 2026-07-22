@@ -5,13 +5,17 @@
 import { PHOTO_BUCKET, supabase } from "@/lib/supabase";
 import {
   TASK_SORT,
+  type ActivityEvent,
+  type ActivityType,
   type Localized,
-  type Frequency,
+  type LimitPeriod,
   type Kid,
   type RedemptionStatus,
   type Task,
   type TaskState,
 } from "@/domain/types";
+import { normalizeSchedule } from "@/domain/types";
+import { weekMapTodayIndex } from "@/domain/insights";
 import { GARDEN_THEMES, currentThemeIndex } from "@/domain/garden";
 import type { IconName } from "@/icons";
 import type {
@@ -32,9 +36,15 @@ interface TaskRow {
   title: Localized;
   stars: number;
   freq: string;
+  days: number[] | null;
+  on_date: string | null;
+  starts_on: string | null;
+  ends_on: string | null;
+  remind_at: string | null;
   state: string;
   verified_by: string | null;
   redo_note: Localized | null;
+  praise: Localized | null;
   completed_at: string | null;
   photo_url: string | null;
 }
@@ -49,17 +59,44 @@ function mapTask(r: TaskRow): Task {
     icon: r.icon as IconName,
     title: r.title,
     stars: r.stars,
-    freq: r.freq as Frequency,
+    ...normalizeSchedule(r.freq, r.days ?? undefined),
+    onDate: r.on_date ?? undefined,
+    startsOn: r.starts_on ?? undefined,
+    endsOn: r.ends_on ?? undefined,
+    remindAt: r.remind_at ?? undefined,
     state: r.state as TaskState,
     verifiedBy: r.verified_by ?? undefined,
     redoNote: r.redo_note ?? undefined,
+    praise: r.praise ?? undefined,
     minutesAgo,
+    awaitingSince: r.completed_at ?? undefined,
     photoUrl: r.photo_url ?? undefined,
+  };
+}
+
+interface EventRow {
+  id: string;
+  kid_id: string;
+  task_id: string | null;
+  type: string;
+  at: string;
+  stars: number;
+}
+
+function mapEvent(e: EventRow): ActivityEvent {
+  return {
+    id: e.id,
+    kidId: e.kid_id,
+    taskId: e.task_id ?? undefined,
+    type: e.type as ActivityType,
+    at: e.at,
+    stars: e.stars,
   };
 }
 
 interface KidRow {
   id: string;
+  family_id: string;
   name: string;
   age: number;
   avatar: string;
@@ -125,7 +162,12 @@ export function createSupabaseRepo(): SitaraRepo {
       for (const r of [kids, adults, tasks, rewards, redemptions]) {
         if (r.error) throw r.error;
       }
+      // Activity log is additive analytics — read it best-effort so a family
+      // whose project predates the `events` table still loads fine.
+      const events = await db.from("events").select("*").eq("family_id", familyId);
+      const activity = events.error ? [] : (events.data ?? []).map((e) => mapEvent(e as EventRow));
       return {
+        activity,
         kids: (kids.data ?? []).map(mapKid),
         adults: (adults.data ?? []).map((a) => ({
           id: a.id,
@@ -139,6 +181,7 @@ export function createSupabaseRepo(): SitaraRepo {
           title: r.title,
           icon: r.icon as IconName,
           price: r.price,
+          limit: r.limit_count ? { count: r.limit_count, per: r.limit_per as LimitPeriod } : undefined,
         })),
         redemptions: (redemptions.data ?? []).map((r) => ({
           id: r.id,
@@ -146,6 +189,7 @@ export function createSupabaseRepo(): SitaraRepo {
           rewardId: r.reward_id,
           status: r.status as RedemptionStatus,
           code: r.code,
+          at: r.created_at,
         })),
       };
     },
@@ -227,6 +271,7 @@ export function createSupabaseRepo(): SitaraRepo {
           rewardId: redRow.reward_id,
           status: redRow.status as RedemptionStatus,
           code: redRow.code,
+          at: redRow.created_at,
         },
       };
     },
@@ -243,7 +288,7 @@ export function createSupabaseRepo(): SitaraRepo {
       return mapKid(data as KidRow);
     },
 
-    async verifyTask(taskId, byName): Promise<VerifyResult> {
+    async verifyTask(taskId, byName, praise): Promise<VerifyResult> {
       const db = requireClient();
       const { data: taskRow, error: tErr } = await db.from("tasks").select("*").eq("id", taskId).single();
       if (tErr) throw tErr;
@@ -255,14 +300,23 @@ export function createSupabaseRepo(): SitaraRepo {
       const after = currentThemeIndex(newLifetime);
       const unlockedTheme = after > before ? GARDEN_THEMES[after] : null;
 
+      // Mark today's slot on the weekMap so the weekly strip stays live.
+      const weekMap: boolean[] = (kidRow.week_map ?? [false, false, false, false, false, false, false]).slice();
+      weekMap[weekMapTodayIndex()] = true;
+
+      const at = new Date().toISOString();
       const [{ data: updatedKid, error: ukErr }, { data: updatedTask, error: utErr }] = await Promise.all([
-        db.from("kids").update({ stars: kidRow.stars + taskRow.stars, lifetime: newLifetime }).eq("id", kidRow.id).select("*").single(),
-        db.from("tasks").update({ state: "verified", verified_by: byName, redo_note: null }).eq("id", taskId).select("*").single(),
+        db.from("kids").update({ stars: kidRow.stars + taskRow.stars, lifetime: newLifetime, week_map: weekMap }).eq("id", kidRow.id).select("*").single(),
+        db.from("tasks").update({ state: "verified", verified_by: byName, praise: praise ?? null, redo_note: null }).eq("id", taskId).select("*").single(),
       ]);
       if (ukErr) throw ukErr;
       if (utErr) throw utErr;
 
-      return { task: mapTask(updatedTask as TaskRow), kid: mapKid(updatedKid as KidRow), unlockedTheme };
+      // Log the timestamped event (best-effort; analytics must not break approval).
+      const event: ActivityEvent = { id: "ev" + Date.now(), kidId: kidRow.id, taskId, type: "verified", at, stars: taskRow.stars };
+      await db.from("events").insert({ id: event.id, family_id: kidRow.family_id, kid_id: kidRow.id, task_id: taskId, type: "verified", at, stars: taskRow.stars });
+
+      return { task: mapTask(updatedTask as TaskRow), kid: mapKid(updatedKid as KidRow), unlockedTheme, event };
     },
 
     async redoTask(taskId, note: Localized) {
@@ -290,6 +344,11 @@ export function createSupabaseRepo(): SitaraRepo {
           title: input.title,
           stars: input.stars,
           freq: input.freq,
+          days: input.days ?? null,
+          on_date: input.onDate ?? null,
+          starts_on: input.startsOn ?? null,
+          ends_on: input.endsOn ?? null,
+          remind_at: input.remindAt ?? null,
           state: "pending",
         })
         .select("*")
@@ -307,7 +366,7 @@ export function createSupabaseRepo(): SitaraRepo {
         .select("*")
         .single();
       if (error) throw error;
-      return { id: data.id, kidId: data.kid_id, rewardId: data.reward_id, status: data.status, code: data.code };
+      return { id: data.id, kidId: data.kid_id, rewardId: data.reward_id, status: data.status, code: data.code, at: data.created_at };
     },
 
     async declineRedemption(id): Promise<DeclineResult> {
@@ -341,6 +400,18 @@ export function createSupabaseRepo(): SitaraRepo {
       return { id: data.id, title: data.title as Localized, icon: data.icon as IconName, price: data.price };
     },
 
+    async updateRewardLimit(rewardId, limit) {
+      const db = requireClient();
+      const { data, error } = await db
+        .from("rewards")
+        .update({ limit_count: limit?.count ?? null, limit_per: limit?.per ?? null })
+        .eq("id", rewardId)
+        .select("*")
+        .single();
+      if (error) throw error;
+      return { id: data.id, title: data.title as Localized, icon: data.icon as IconName, price: data.price, limit };
+    },
+
     async createReward(input: NewRewardInput) {
       const db = requireClient();
       const familyId = await currentFamilyId();
@@ -352,6 +423,8 @@ export function createSupabaseRepo(): SitaraRepo {
           title: input.title,
           icon: input.icon,
           price: Math.max(1, input.price),
+          limit_count: input.limit?.count ?? null,
+          limit_per: input.limit?.per ?? null,
         })
         .select("*")
         .single();

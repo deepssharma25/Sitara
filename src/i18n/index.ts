@@ -2,7 +2,7 @@
    Usage in a component:
      const t = useT();
      t("task.done")                       → "Done!" / "हो गया!" / "ಆಯ್ತು!" …
-     t("task.shabashFrom", { name })      → interpolates {name}
+     t("task.cheerFrom", { name })      → interpolates {name}
      const line = useQuote("today", kid.name)  → a fun Tara line, rotates daily
 */
 import { useCallback, useMemo } from "react";

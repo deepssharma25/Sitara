@@ -11,6 +11,8 @@ import { useToast } from "@/app/ToastProvider";
 import type { Reward } from "@/domain/types";
 import { Glyph, Icon, Tara } from "@/icons";
 import { Star, useLoc } from "@/components/ui";
+import { limitState } from "@/domain/economy";
+import type { LimitPeriod } from "@/domain/types";
 import { useT, useQuote } from "@/i18n";
 
 interface CouponState {
@@ -19,7 +21,7 @@ interface CouponState {
 }
 
 export function RewardShop() {
-  const { activeKid, rewards, redeemReward, setGoal } = useAppData();
+  const { activeKid, rewards, redemptionsForActiveKid: redemptions, redeemReward, setGoal } = useAppData();
   const t = useT();
   const quote = useQuote("shop", activeKid?.name);
   const toast = useToast();
@@ -78,6 +80,9 @@ export function RewardShop() {
         <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
           {sorted.map((r, i) => {
             const afford = balance >= r.price;
+            // Scarcity guardrail: show it as "used up" rather than letting the
+            // tap fail, so the rule is visible before the child commits.
+            const lock = limitState(r, activeKid.id, redemptions);
             const showMarker = i === affordableCount && affordableCount < sorted.length;
             return (
               <div key={r.id}>
@@ -85,9 +90,10 @@ export function RewardShop() {
                 <LaneRow
                   reward={r}
                   afford={afford}
+                  lockedUntil={lock?.blocked ? lock.per : null}
                   isGoal={activeKid.goalId === r.id}
                   balance={balance}
-                  onGet={() => afford && setConfirm(r)}
+                  onGet={() => afford && !lock?.blocked && setConfirm(r)}
                   onGoal={() => makeGoal(r)}
                 />
               </div>
@@ -129,6 +135,7 @@ function BalanceMarker({ balance, allDone }: { balance: number; allDone?: boolea
 function LaneRow({
   reward,
   afford,
+  lockedUntil,
   isGoal,
   balance,
   onGet,
@@ -136,6 +143,7 @@ function LaneRow({
 }: {
   reward: Reward;
   afford: boolean;
+  lockedUntil: LimitPeriod | null;
   isGoal: boolean;
   balance: number;
   onGet: () => void;
@@ -171,7 +179,7 @@ function LaneRow({
           borderRadius: 22,
           padding: "12px 14px",
           boxShadow: "var(--shadow-sm)",
-          opacity: afford ? 1 : 0.82,
+          opacity: lockedUntil ? 0.6 : afford ? 1 : 0.82,
         }}
       >
         {isGoal && (
@@ -179,7 +187,7 @@ function LaneRow({
             {t("shop.myGoalBadge")}
           </div>
         )}
-        <div style={{ width: 56, height: 56, flexShrink: 0, borderRadius: 16, background: "var(--card2)", display: "grid", placeItems: "center", filter: afford ? "none" : "grayscale(.35)" }}>
+        <div style={{ width: 56, height: 56, flexShrink: 0, borderRadius: 16, background: "var(--card2)", display: "grid", placeItems: "center", filter: lockedUntil ? "grayscale(1)" : afford ? "none" : "grayscale(.35)" }}>
           <Icon name={reward.icon} size={46} />
         </div>
         <div style={{ flex: 1, minWidth: 0 }}>
@@ -195,7 +203,11 @@ function LaneRow({
             </button>
           </div>
         </div>
-        {afford ? (
+        {lockedUntil ? (
+          <span style={{ flexShrink: 0, maxWidth: 120, textAlign: "center", fontWeight: 800, fontSize: 11.5, lineHeight: 1.25, color: "var(--ink3)", background: "var(--card2)", border: "2px dashed var(--line)", borderRadius: 12, padding: "8px 10px" }}>
+            {t(lockedUntil === "day" ? "shop.usedUpDay" : lockedUntil === "month" ? "shop.usedUpMonth" : "shop.usedUpWeek")}
+          </span>
+        ) : afford ? (
           <button onClick={onGet} className="chunky" style={{ flexShrink: 0, border: "none", cursor: "pointer", fontFamily: "'Baloo 2', cursive", fontWeight: 800, fontSize: 15, color: "var(--on-marigold)", background: "var(--marigold)", borderRadius: 14, padding: "10px 14px", minHeight: 44, ["--btn-deep" as string]: "var(--marigold-deep)", boxShadow: "0 4px 0 var(--marigold-deep)" }}>
             {t("shop.getIt")}
           </button>

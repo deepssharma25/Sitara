@@ -6,6 +6,7 @@ import { useAppData } from "@/app/AppDataProvider";
 import type { ThemeMode } from "@/domain/types";
 import { LANGUAGES, useT, type StringKey } from "@/i18n";
 import { Icon, Glyph } from "@/icons";
+import { PERMISSION_KEYS, permissionsFor } from "@/domain/permissions";
 
 const THEMES: { id: ThemeMode; key: StringKey }[] = [
   { id: "light", key: "p.settings.themeLight" },
@@ -16,20 +17,58 @@ const THEMES: { id: ThemeMode; key: StringKey }[] = [
 export function Settings() {
   const t = useT();
   const { signOut } = useAuth();
-  const { theme, setTheme, lang, setLang } = useSettings();
-  const { kids, adults } = useAppData();
+  const { theme, setTheme, lang, setLang, actingAdultId, setActingAdultId } = useSettings();
+  const { kids, adults, actingAdult } = useAppData();
 
   return (
     <div style={{ marginTop: 6, maxWidth: 640 }}>
       <h1 style={{ margin: 0, fontFamily: "'Baloo 2', cursive", fontWeight: 800, fontSize: 26 }}>{t("p.nav.profile")}</h1>
 
+      {/* Who is using the app — drives BOTH language and permissions */}
+      <Card title={t("p.settings.whoUsing")}>
+        <p style={{ margin: "0 0 10px", fontWeight: 700, fontSize: 12.5, color: "var(--ink3)" }}>
+          {t("p.settings.whoUsingSub")}
+        </p>
+        <div style={{ display: "grid", gridTemplateColumns: "var(--grid2)", gap: 8 }}>
+          {adults.map((a) => {
+            const active = a.id === (actingAdultId ?? actingAdult?.id);
+            return (
+              <button
+                key={a.id}
+                onClick={() => setActingAdultId(a.id)}
+                aria-pressed={active}
+                style={{ display: "flex", alignItems: "center", gap: 10, cursor: "pointer", textAlign: "left", borderRadius: 16, padding: "10px 12px", minHeight: 56, border: `2px solid ${active ? "var(--marigold)" : "var(--line)"}`, background: active ? "var(--marigold-soft)" : "var(--card)" }}
+              >
+                <span style={{ width: 38, height: 38, borderRadius: "50%", background: "var(--card2)", display: "grid", placeItems: "center", flexShrink: 0 }}>
+                  <Icon name={a.avatar} size={30} />
+                </span>
+                <span style={{ minWidth: 0 }}>
+                  <span style={{ display: "block", fontFamily: "'Baloo 2', cursive", fontWeight: 800, fontSize: 15 }}>{a.name}</span>
+                  <span style={{ display: "block", fontWeight: 700, fontSize: 11.5, color: "var(--ink3)" }}>{t(("p.role." + a.role) as StringKey)}</span>
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </Card>
+
+      {/* Roles are permissions, not labels — spell out what each one may do */}
       <Card title={t("p.settings.household")}>
-        <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+        <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+          {adults.map((a) => (
+            <div key={a.id}>
+              <MemberRow avatar={a.avatar} name={a.name} role={t(("p.role." + a.role) as StringKey)} />
+              <div style={{ display: "flex", flexWrap: "wrap", gap: 5, marginTop: 5, paddingLeft: 46 }}>
+                {PERMISSION_KEYS.filter((k) => permissionsFor(a.role)[k]).map((k) => (
+                  <span key={k} style={{ background: "var(--good-soft)", color: "var(--good)", borderRadius: 999, padding: "2px 9px", fontWeight: 800, fontSize: 10.5 }}>
+                    {t(("p.perm." + k) as StringKey)}
+                  </span>
+                ))}
+              </div>
+            </div>
+          ))}
           {kids.map((k) => (
             <MemberRow key={k.id} avatar={k.avatar} name={k.name} role={t("p.role.kid")} />
-          ))}
-          {adults.map((a) => (
-            <MemberRow key={a.id} avatar={a.avatar} name={a.name} role={t(("p.role." + a.role) as StringKey)} />
           ))}
         </div>
       </Card>
@@ -38,7 +77,7 @@ export function Settings() {
         <Segmented options={THEMES.map((th) => ({ id: th.id, label: t(th.key) }))} value={theme} onChange={setTheme} />
       </Card>
 
-      <Card title={t("p.settings.language")}>
+      <Card title={t("p.settings.langForMe")}>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 110px), 1fr))", gap: 8 }}>
           {LANGUAGES.map((l) => {
             const active = l.code === lang;
@@ -56,7 +95,7 @@ export function Settings() {
           })}
         </div>
         <p style={{ margin: "10px 0 0", fontWeight: 700, fontSize: 12.5, color: "var(--ink3)" }}>
-          {t("p.settings.languageNote")}
+          {actingAdult ? t("p.settings.langForMeSub", { name: actingAdult.name }) : t("p.settings.languageNote")}
         </p>
       </Card>
 

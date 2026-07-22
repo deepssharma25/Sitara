@@ -11,8 +11,10 @@ import {
   type ReactNode,
 } from "react";
 import { useAuth } from "@/auth/AuthProvider";
+import { useSettings } from "@/app/SettingsProvider";
+import { permissionsFor, type AdultRole, type Permissions } from "@/domain/permissions";
 import { repo } from "@/data";
-import { TASK_SORT, type Adult, type Localized, type Kid, type Redemption, type Reward, type Task } from "@/domain/types";
+import { TASK_SORT, type ActivityEvent, type Adult, type Localized, type Kid, type Redemption, type Reward, type RewardLimit, type Task } from "@/domain/types";
 import type { DeclineResult, FamilySnapshot, NewRewardInput, NewTaskInput, RedeemResult, VerifyResult } from "@/data";
 
 interface AppDataValue {
@@ -30,20 +32,26 @@ interface AppDataValue {
   redemptions: Redemption[];
   /** All chores across the family awaiting adult verification (the parent queue). */
   awaitingTasks: Task[];
+  /** Timestamped activity log across the family (drives the weekly view). */
+  activity: ActivityEvent[];
   /** All of one kid's chores, sorted (for parent per-child views). */
   tasksForKid: (id: string) => Task[];
   /** Look up a kid by id (for parent views that span children). */
   kidById: (id: string) => Kid | undefined;
-  /** Display name credited when this adult approves ("Shabash from …"). */
+  /** Display name credited when this adult approves ("Cheer from …"). */
   verifierName: string;
+  /** The adult using the app right now (drives permissions + language). */
+  actingAdult: Adult | null;
+  /** What that adult is allowed to do. */
+  can: Permissions;
   /** Upload proof + move the task to `awaiting`. */
   completeTask: (taskId: string, photo: Blob) => Promise<void>;
   /** Spend stars on a reward; returns the created pending coupon. */
   redeemReward: (rewardId: string) => Promise<RedeemResult>;
   /** Set the active kid's reward goal. */
   setGoal: (rewardId: string) => Promise<void>;
-  /** Approve a chore — full star lands. Returns credit + any garden unlock. */
-  verifyTask: (taskId: string) => Promise<VerifyResult>;
+  /** Approve a chore — full star lands. Optionally attach a word of praise. */
+  verifyTask: (taskId: string, praise?: Localized) => Promise<VerifyResult>;
   /** Send a chore back with a friendly note. */
   redoTask: (taskId: string, note: Localized) => Promise<void>;
   /** Assign a new chore to a kid. */
@@ -54,6 +62,8 @@ interface AppDataValue {
   declineRedemption: (id: string) => Promise<DeclineResult>;
   /** Change a reward's price. */
   updateRewardPrice: (rewardId: string, price: number) => Promise<void>;
+  /** Set (or clear) how often a privilege may be redeemed. */
+  updateRewardLimit: (rewardId: string, limit?: RewardLimit) => Promise<void>;
   /** Add a new privilege. */
   createReward: (input: NewRewardInput) => Promise<void>;
   reload: () => Promise<void>;
@@ -130,25 +140,37 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
   );
 
   const adults = snap?.adults ?? [];
+  const { actingAdultId } = useSettings();
 
-  // The name credited on approval: the signed-in parent's, else the email's
-  // local part, else a friendly default.
+  /* Who is using the app: the person picked in Profile, else the first parent.
+     Everything role-gated hangs off this one value. */
+  const actingAdult = useMemo(
+    () => adults.find((a) => a.id === actingAdultId) ?? adults.find((a) => a.role === "parent") ?? null,
+    [adults, actingAdultId],
+  );
+  const can = useMemo(
+    () => permissionsFor(actingAdult?.role as AdultRole | undefined),
+    [actingAdult],
+  );
+
+  // The name credited on approval: whoever is acting, else the email's local
+  // part, else a friendly default.
   const verifierName = useMemo(() => {
-    const parent = adults.find((a) => a.role === "parent");
-    if (parent) return parent.name;
+    if (actingAdult) return actingAdult.name;
     const local = session?.email?.split("@")[0];
     return local ? local.charAt(0).toUpperCase() + local.slice(1) : "Parent";
-  }, [adults, session?.email]);
+  }, [actingAdult, session?.email]);
 
   const verifyTask = useCallback(
-    async (taskId: string) => {
-      const result = await repo.verifyTask(taskId, verifierName);
+    async (taskId: string, praise?: Localized) => {
+      const result = await repo.verifyTask(taskId, verifierName, praise);
       setSnap((prev) =>
         prev
           ? {
               ...prev,
               kids: prev.kids.map((k) => (k.id === result.kid.id ? result.kid : k)),
               tasks: prev.tasks.map((t) => (t.id === result.task.id ? result.task : t)),
+              activity: [...(prev.activity ?? []), result.event],
             }
           : prev,
       );
@@ -197,6 +219,13 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
     );
   }, []);
 
+  const updateRewardLimit = useCallback(async (rewardId: string, limit?: RewardLimit) => {
+    const updated = await repo.updateRewardLimit(rewardId, limit);
+    setSnap((prev) =>
+      prev ? { ...prev, rewards: prev.rewards.map((r) => (r.id === rewardId ? updated : r)) } : prev,
+    );
+  }, []);
+
   const createReward = useCallback(async (input: NewRewardInput) => {
     const reward = await repo.createReward(input);
     setSnap((prev) => (prev ? { ...prev, rewards: [...prev.rewards, reward] } : prev));
@@ -236,9 +265,12 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
       redemptionsForActiveKid,
       redemptions: snap?.redemptions ?? [],
       awaitingTasks,
+      activity: snap?.activity ?? [],
       tasksForKid,
       kidById,
       verifierName,
+      actingAdult,
+      can,
       completeTask,
       redeemReward,
       setGoal,
@@ -248,10 +280,11 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
       approveRedemption,
       declineRedemption,
       updateRewardPrice,
+      updateRewardLimit,
       createReward,
       reload: load,
     }),
-    [loading, error, kids, adults, activeKid, activeId, tasksForActiveKid, rewards, redemptionsForActiveKid, awaitingTasks, tasksForKid, kidById, verifierName, completeTask, redeemReward, setGoal, verifyTask, redoTask, createTask, approveRedemption, declineRedemption, updateRewardPrice, createReward, load],
+    [loading, error, kids, adults, activeKid, activeId, tasksForActiveKid, rewards, redemptionsForActiveKid, awaitingTasks, tasksForKid, kidById, verifierName, actingAdult, can, completeTask, redeemReward, setGoal, verifyTask, redoTask, createTask, approveRedemption, declineRedemption, updateRewardPrice, updateRewardLimit, createReward, load],
   );
 
   return <AppDataContext.Provider value={value}>{children}</AppDataContext.Provider>;

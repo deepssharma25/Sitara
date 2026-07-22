@@ -44,6 +44,10 @@ export function TaskCard({ task, onDone }: { task: Task; onDone: (task: Task) =>
             <Star size={15} /> ×{task.stars}
           </span>
 
+          {task.remindAt && task.state === "pending" && (
+            <span style={chip("var(--card2)", "var(--ink2)")}>🕒 {task.remindAt}</span>
+          )}
+
           {task.state === "awaiting" && (
             <span className="anim-pulse" style={chip("var(--marigold-soft)", "var(--ink2)")}>
               {t("task.tellingGrownUp", { mascot: MASCOT })}
@@ -55,8 +59,12 @@ export function TaskCard({ task, onDone }: { task: Task; onDone: (task: Task) =>
               <svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M4 13 L10 19 L20 6" stroke="var(--good)" strokeWidth={3.5} fill="none" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
-              {t("task.shabashFrom", { name: task.verifiedBy ?? t("task.aGrownUp") })}
+              {t("task.cheerFrom", { name: task.verifiedBy ?? t("task.aGrownUp") })}
             </span>
+          )}
+
+          {task.state === "verified" && task.praise && (
+            <span style={chip("var(--marigold-soft)", "var(--marigold-deep)")}>💛 {L(task.praise)}</span>
           )}
 
           {task.state === "redo" && task.redoNote && (

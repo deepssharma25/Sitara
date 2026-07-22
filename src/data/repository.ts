@@ -2,7 +2,7 @@
    - mockRepo: localStorage-backed, runs with zero setup (demo mode)
    - supabaseRepo: real Postgres + Storage
    The active one is chosen in ./index.ts by whether Supabase is configured. */
-import type { Adult, Localized, Frequency, Kid, Redemption, Reward, Task } from "@/domain/types";
+import type { ActivityEvent, Adult, Localized, Frequency, Kid, Redemption, Reward, RewardLimit, Task } from "@/domain/types";
 import type { GardenTheme } from "@/domain/garden";
 import type { IconName } from "@/icons";
 
@@ -12,6 +12,8 @@ export interface FamilySnapshot {
   tasks: Task[];
   rewards: Reward[];
   redemptions: Redemption[];
+  /** Timestamped log of what happened and when (drives the weekly view). */
+  activity: ActivityEvent[];
 }
 
 export interface RedeemResult {
@@ -21,9 +23,11 @@ export interface RedeemResult {
 
 export interface VerifyResult {
   task: Task; // now verified
-  kid: Kid; // with stars + lifetime credited
+  kid: Kid; // with stars + lifetime credited, weekMap day marked
   /** The garden theme just unlocked by crossing a lifetime threshold, if any. */
   unlockedTheme: GardenTheme | null;
+  /** The timestamped log entry created by this approval. */
+  event: ActivityEvent;
 }
 
 export interface NewTaskInput {
@@ -32,12 +36,18 @@ export interface NewTaskInput {
   title: Localized;
   stars: number;
   freq: Frequency;
+  days?: number[]; // exact weekdays when freq is `repeats`
+  onDate?: string; // "YYYY-MM-DD" for a one-time chore
+  startsOn?: string; // "YYYY-MM-DD" first day of a repeating chore
+  endsOn?: string; // "YYYY-MM-DD" last day, open-ended if absent
+  remindAt?: string; // "HH:MM" routine time, optional
 }
 
 export interface NewRewardInput {
   title: Localized;
   icon: IconName;
   price: number;
+  limit?: RewardLimit;
 }
 
 export interface DeclineResult {
@@ -71,10 +81,10 @@ export interface SitaraRepo {
 
   /**
    * Adult verifies a chore: full star lands — credits the kid's spendable AND
-   * lifetime stars, marks the task verified (shabash from `byName`), and reports
+   * lifetime stars, marks the task verified (cheer from `byName`), and reports
    * any garden theme unlocked by crossing a lifetime milestone.
    */
-  verifyTask(taskId: string, byName: string): Promise<VerifyResult>;
+  verifyTask(taskId: string, byName: string, praise?: Localized): Promise<VerifyResult>;
 
   /** Adult sends a chore back with a friendly note (awaiting → redo). */
   redoTask(taskId: string, note: Localized): Promise<Task>;
@@ -90,6 +100,9 @@ export interface SitaraRepo {
 
   /** Change a reward's star price. */
   updateRewardPrice(rewardId: string, price: number): Promise<Reward>;
+
+  /** Set (or clear) how often a privilege may be redeemed. */
+  updateRewardLimit(rewardId: string, limit?: RewardLimit): Promise<Reward>;
 
   /** Add a new privilege to the reward shop. */
   createReward(input: NewRewardInput): Promise<Reward>;
