@@ -16,6 +16,8 @@ export interface Permissions {
   verify: boolean;
   /** Give a child a new chore. */
   assign: boolean;
+  /** Hand out a complimentary "bonus" star as extra appreciation. */
+  grantBonus: boolean;
   /** Tune prices/limits and approve redeemed coupons. */
   manageRewards: boolean;
   /** Change household-wide settings and members. */
@@ -24,15 +26,18 @@ export interface Permissions {
 
 export type AdultRole = Exclude<Role, "kid">;
 
+// Everyone trusted with the children can appreciate them with a bonus star —
+// that warmth from a Dadi or a didi is exactly what the household model is for.
 export const ROLE_PERMISSIONS: Record<AdultRole, Permissions> = {
-  parent: { verify: true, assign: true, manageRewards: true, manageHousehold: true },
-  grandparent: { verify: true, assign: true, manageRewards: false, manageHousehold: false },
-  helper: { verify: true, assign: false, manageRewards: false, manageHousehold: false },
+  parent: { verify: true, assign: true, grantBonus: true, manageRewards: true, manageHousehold: true },
+  grandparent: { verify: true, assign: true, grantBonus: true, manageRewards: false, manageHousehold: false },
+  helper: { verify: true, assign: false, grantBonus: true, manageRewards: false, manageHousehold: false },
 };
 
 export const NO_PERMISSIONS: Permissions = {
   verify: false,
   assign: false,
+  grantBonus: false,
   manageRewards: false,
   manageHousehold: false,
 };
@@ -45,6 +50,7 @@ export function permissionsFor(role: AdultRole | undefined): Permissions {
 export const PERMISSION_KEYS: (keyof Permissions)[] = [
   "verify",
   "assign",
+  "grantBonus",
   "manageRewards",
   "manageHousehold",
 ];

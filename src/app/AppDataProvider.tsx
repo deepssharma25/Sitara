@@ -15,7 +15,7 @@ import { useSettings } from "@/app/SettingsProvider";
 import { permissionsFor, type AdultRole, type Permissions } from "@/domain/permissions";
 import { repo } from "@/data";
 import { TASK_SORT, type ActivityEvent, type Adult, type Localized, type Kid, type Redemption, type Reward, type RewardLimit, type Task } from "@/domain/types";
-import type { DeclineResult, FamilySnapshot, NewRewardInput, NewTaskInput, RedeemResult, VerifyResult } from "@/data";
+import type { BonusResult, DeclineResult, FamilySnapshot, NewRewardInput, NewTaskInput, RedeemResult, VerifyResult } from "@/data";
 
 interface AppDataValue {
   loading: boolean;
@@ -52,6 +52,8 @@ interface AppDataValue {
   setGoal: (rewardId: string) => Promise<void>;
   /** Set or clear a child's optional profile PIN (empty string clears it). */
   setKidPin: (kidId: string, pin: string) => Promise<void>;
+  /** Grant a complimentary bonus star (1–3) with an optional word of thanks. */
+  grantBonus: (kidId: string, stars: number, byName: string, note?: string) => Promise<BonusResult>;
   /** Approve a chore — full star lands. Optionally attach a word of praise. */
   verifyTask: (taskId: string, praise?: Localized) => Promise<VerifyResult>;
   /** Send a chore back with a friendly note. */
@@ -165,6 +167,20 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
     setSnap((prev) =>
       prev ? { ...prev, kids: prev.kids.map((k) => (k.id === updated.id ? updated : k)) } : prev,
     );
+  }, []);
+
+  const grantBonus = useCallback(async (kidId: string, stars: number, byName: string, note?: string) => {
+    const result = await repo.grantBonus(kidId, stars, byName, note);
+    setSnap((prev) =>
+      prev
+        ? {
+            ...prev,
+            kids: prev.kids.map((k) => (k.id === result.kid.id ? result.kid : k)),
+            activity: [...(prev.activity ?? []), result.event],
+          }
+        : prev,
+    );
+    return result;
   }, []);
 
   const adults = snap?.adults ?? [];
@@ -303,6 +319,7 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
       redeemReward,
       setGoal,
       setKidPin,
+      grantBonus,
       verifyTask,
       redoTask,
       createTask,
@@ -313,7 +330,7 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
       createReward,
       reload: load,
     }),
-    [loading, error, kids, adults, activeKid, activeId, setActiveKid, tasksForActiveKid, rewards, redemptionsForActiveKid, awaitingTasks, tasksForKid, kidById, verifierName, actingAdult, can, completeTask, redeemReward, setGoal, setKidPin, verifyTask, redoTask, createTask, approveRedemption, declineRedemption, updateRewardPrice, updateRewardLimit, createReward, load],
+    [loading, error, kids, adults, activeKid, activeId, setActiveKid, tasksForActiveKid, rewards, redemptionsForActiveKid, awaitingTasks, tasksForKid, kidById, verifierName, actingAdult, can, completeTask, redeemReward, setGoal, setKidPin, grantBonus, verifyTask, redoTask, createTask, approveRedemption, declineRedemption, updateRewardPrice, updateRewardLimit, createReward, load],
   );
 
   return <AppDataContext.Provider value={value}>{children}</AppDataContext.Provider>;

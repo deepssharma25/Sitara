@@ -4,9 +4,10 @@
    7-day activity strip, verified/awaiting split, chores) and the family
    favourite. Metrics read from the timestamped activity log, not vanity totals.
    English follows the chosen app language. */
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { useAppData } from "@/app/AppDataProvider";
 import { useSettings } from "@/app/SettingsProvider";
+import { useToast } from "@/app/ToastProvider";
 import { gardenProgress } from "@/domain/garden";
 import {
   avgWaitMinutes,
@@ -36,7 +37,9 @@ export function Dashboard({
 }) {
   const t = useT();
   const L = useLoc();
-  const { kids, adults, awaitingTasks, activity, verifierName, tasksForKid, can } = useAppData();
+  const { kids, adults, awaitingTasks, activity, verifierName, tasksForKid, can, grantBonus } = useAppData();
+  const toast = useToast();
+  const [bonusFor, setBonusFor] = useState<Kid | null>(null);
 
   const bestStreak = kids.reduce((m, k) => Math.max(m, k.streak), 0);
   const avgWait = avgWaitMinutes(awaitingTasks);
@@ -148,7 +151,7 @@ export function Dashboard({
       {/* Per-child cards */}
       <div style={{ display: "grid", gridTemplateColumns: "var(--grid2)", gap: 14, marginTop: 14 }}>
         {kids.map((kid) => (
-          <ChildCard key={kid.id} kid={kid} activity={activity} canAssign={can.assign} onAssign={() => onAssign(kid.id)} />
+          <ChildCard key={kid.id} kid={kid} activity={activity} canAssign={can.assign} canBonus={can.grantBonus} onAssign={() => onAssign(kid.id)} onBonus={() => setBonusFor(kid)} />
         ))}
       </div>
 
@@ -164,6 +167,81 @@ export function Dashboard({
           </div>
         </div>
       )}
+
+      {bonusFor && (
+        <BonusDialog
+          kid={bonusFor}
+          onCancel={() => setBonusFor(null)}
+          onGrant={async (stars, note) => {
+            const kidName = bonusFor.name;
+            setBonusFor(null);
+            await grantBonus(bonusFor.id, stars, verifierName, note);
+            toast(t("p.bonus.granted", { n: stars, name: kidName }));
+          }}
+        />
+      )}
+    </div>
+  );
+}
+
+/** A grown-up hands a child extra appreciation stars (1–3) with an optional
+    note. Kept small and warm — this is a gesture, not an economy control. */
+function BonusDialog({ kid, onCancel, onGrant }: { kid: Kid; onCancel: () => void; onGrant: (stars: number, note?: string) => void }) {
+  const t = useT();
+  const [stars, setStars] = useState(1);
+  const [note, setNote] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  return (
+    <div style={{ position: "fixed", inset: 0, zIndex: 260, background: "var(--scrim)", display: "grid", placeItems: "center", padding: 18 }} onClick={onCancel}>
+      <div className="anim-popin" onClick={(e) => e.stopPropagation()} style={{ width: "min(400px, 94vw)", background: "var(--card)", borderRadius: 28, padding: "24px 20px", boxShadow: "var(--shadow)" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+          <span style={{ width: 48, height: 48, borderRadius: "50%", background: "var(--card2)", border: "2px solid var(--marigold)", display: "grid", placeItems: "center", flexShrink: 0 }}>
+            <Icon name={kid.avatar} size={38} />
+          </span>
+          <div style={{ fontFamily: "'Baloo 2', cursive", fontWeight: 800, fontSize: 20, lineHeight: 1.15 }}>{t("p.bonus.title", { name: kid.name })}</div>
+        </div>
+
+        <div style={{ fontWeight: 800, fontSize: 12.5, color: "var(--ink3)", marginTop: 16 }}>{t("p.bonus.howMany")}</div>
+        <div style={{ display: "flex", gap: 8, marginTop: 6 }}>
+          {[1, 2, 3].map((n) => {
+            const on = n === stars;
+            return (
+              <button key={n} onClick={() => setStars(n)} aria-label={`${n} stars`} style={{ flex: 1, minHeight: 52, cursor: "pointer", borderRadius: 14, border: `2px solid ${on ? "var(--marigold)" : "var(--line)"}`, background: on ? "var(--marigold-soft)" : "var(--card)", display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 5 }}>
+                {Array.from({ length: n }).map((_, i) => (
+                  <Star key={i} size={17} />
+                ))}
+              </button>
+            );
+          })}
+        </div>
+
+        <div style={{ fontWeight: 800, fontSize: 12.5, color: "var(--ink3)", marginTop: 16 }}>{t("p.bonus.noteLabel")}</div>
+        <input
+          value={note}
+          onChange={(e) => setNote(e.target.value)}
+          maxLength={80}
+          placeholder={t("p.bonus.notePlaceholder")}
+          style={{ marginTop: 6, width: "100%", boxSizing: "border-box", minHeight: 44, borderRadius: 12, padding: "8px 12px", background: "var(--card2)", color: "var(--ink)", border: "2px solid var(--line)", fontFamily: "Nunito, system-ui, sans-serif", fontWeight: 700, fontSize: 14 }}
+        />
+
+        <div style={{ display: "flex", gap: 10, marginTop: 18 }}>
+          <button onClick={onCancel} disabled={busy} style={{ flex: 1, minHeight: 50, cursor: "pointer", borderRadius: 16, border: "2px solid var(--line)", background: "var(--card2)", color: "var(--ink2)", fontFamily: "'Baloo 2', cursive", fontWeight: 800, fontSize: 15.5 }}>
+            {t("p.cancel")}
+          </button>
+          <button
+            onClick={() => {
+              setBusy(true);
+              onGrant(stars, note.trim() || undefined);
+            }}
+            disabled={busy}
+            className="chunky"
+            style={{ flex: 1.4, minHeight: 50, cursor: "pointer", border: "none", borderRadius: 16, background: "var(--marigold)", color: "var(--on-marigold)", fontFamily: "'Baloo 2', cursive", fontWeight: 800, fontSize: 16, ["--btn-deep" as string]: "var(--marigold-deep)", boxShadow: "0 4px 0 var(--marigold-deep)", opacity: busy ? 0.7 : 1 }}
+          >
+            {t("p.bonus.grant")}
+          </button>
+        </div>
+      </div>
     </div>
   );
 }
@@ -204,7 +282,7 @@ function WeekStrip({ strip, lang }: { strip: boolean[]; lang: string }) {
   );
 }
 
-function ChildCard({ kid, activity, canAssign, onAssign }: { kid: Kid; activity: ActivityEvent[]; canAssign: boolean; onAssign: () => void }) {
+function ChildCard({ kid, activity, canAssign, canBonus, onAssign, onBonus }: { kid: Kid; activity: ActivityEvent[]; canAssign: boolean; canBonus: boolean; onAssign: () => void; onBonus: () => void }) {
   const t = useT();
   const L = useLoc();
   const { lang } = useSettings();
@@ -283,12 +361,26 @@ function ChildCard({ kid, activity, canAssign, onAssign }: { kid: Kid; activity:
         )}
       </div>
 
-      {canAssign && <button
-        onClick={onAssign}
-        style={{ marginTop: 14, width: "100%", minHeight: 44, cursor: "pointer", border: "2px dashed var(--teal)", borderRadius: 14, background: "var(--teal-soft)", color: "var(--teal-text)", fontFamily: "'Baloo 2', cursive", fontWeight: 800, fontSize: 14 }}
-      >
-        {t("p.dash.assign")}
-      </button>}
+      {(canAssign || canBonus) && (
+        <div style={{ display: "flex", gap: 8, marginTop: 14 }}>
+          {canBonus && (
+            <button
+              onClick={onBonus}
+              style={{ flex: 1, minHeight: 44, cursor: "pointer", border: "2px solid var(--marigold)", borderRadius: 14, background: "var(--marigold-soft)", color: "var(--marigold-deep)", fontFamily: "'Baloo 2', cursive", fontWeight: 800, fontSize: 14 }}
+            >
+              {t("p.bonus.give")}
+            </button>
+          )}
+          {canAssign && (
+            <button
+              onClick={onAssign}
+              style={{ flex: 1, minHeight: 44, cursor: "pointer", border: "2px dashed var(--teal)", borderRadius: 14, background: "var(--teal-soft)", color: "var(--teal-text)", fontFamily: "'Baloo 2', cursive", fontWeight: 800, fontSize: 14 }}
+            >
+              {t("p.dash.assign")}
+            </button>
+          )}
+        </div>
+      )}
     </div>
   );
 }

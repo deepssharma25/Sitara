@@ -18,4 +18,5 @@ export type {
   NewTaskInput,
   NewRewardInput,
   DeclineResult,
+  BonusResult,
 } from "./repository";

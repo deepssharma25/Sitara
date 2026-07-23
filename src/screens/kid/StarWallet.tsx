@@ -39,8 +39,19 @@ export function StarWallet({ onGoShop }: { onGoShop: () => void }) {
     if (!kidId) return [];
     const taskById = new Map(tasksForActiveKid.map((tk) => [tk.id, tk]));
     const earned: LedgerRow[] = activity
-      .filter((e) => e.kidId === kidId && e.type === "verified")
+      .filter((e) => e.kidId === kidId && (e.type === "verified" || e.type === "bonus"))
       .map((e) => {
+        if (e.type === "bonus") {
+          return {
+            id: e.id,
+            kind: "earned" as const,
+            amount: e.stars,
+            // A bonus reads as a gift from a grown-up, with their note if any.
+            label: e.note || t("wallet.bonusFrom", { name: e.by ?? t("wallet.aTreat") }),
+            icon: "starTask" as IconName,
+            at: new Date(e.at).getTime(),
+          };
+        }
         const task = e.taskId ? taskById.get(e.taskId) : undefined;
         return {
           id: e.id,
