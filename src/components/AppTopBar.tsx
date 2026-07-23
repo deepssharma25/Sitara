@@ -19,15 +19,17 @@ export function AppTopBar() {
   const { isDark, toggleTheme } = useSettings();
   const { role, setRole } = useRole();
 
+  // Quiet, borderless icon buttons so the top-right cluster reads as calm
+  // controls rather than three heavy pills competing for attention.
   const iconBtn: React.CSSProperties = {
-    border: "2px solid var(--line)",
+    border: "none",
     cursor: "pointer",
-    minWidth: 38,
-    height: 38,
-    padding: "0 12px",
+    minWidth: 36,
+    height: 36,
+    padding: "0 10px",
     borderRadius: 999,
-    background: "var(--card)",
-    color: "var(--ink2)",
+    background: "transparent",
+    color: "var(--ink3)",
     display: "grid",
     placeItems: "center",
     fontFamily: "'Baloo 2', cursive",

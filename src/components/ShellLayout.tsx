@@ -72,7 +72,7 @@ export function ShellLayout({ items, activeId, onSelect, navAriaLabel, children 
       <nav
         className="shell-bottomnav"
         aria-label={navAriaLabel}
-        style={{ position: "fixed", bottom: 14, left: "50%", transform: "translateX(-50%)", zIndex: 50, gap: 2, background: "var(--card)", border: "2px solid var(--line)", borderRadius: 999, padding: 6, boxShadow: "var(--shadow)", maxWidth: "calc(100vw - 24px)" }}
+        style={{ position: "fixed", bottom: 14, left: "50%", transform: "translateX(-50%)", zIndex: 50, width: "calc(100vw - 20px)", maxWidth: 460, gap: 4, background: "var(--card)", border: "2px solid var(--line)", borderRadius: 999, padding: "7px 8px", boxShadow: "var(--shadow)" }}
       >
         {items.map((n) => {
           const active = n.id === activeId;
@@ -82,10 +82,10 @@ export function ShellLayout({ items, activeId, onSelect, navAriaLabel, children 
               onClick={() => onSelect(n.id)}
               aria-label={n.ariaLabel}
               aria-current={active ? "page" : undefined}
-              style={{ position: "relative", border: "none", cursor: "pointer", flex: "0 1 62px", minWidth: 0, minHeight: 56, borderRadius: 999, background: active ? "var(--marigold)" : "transparent", color: active ? "var(--on-marigold)" : "var(--ink3)", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 3, padding: "0 4px" }}
+              style={{ position: "relative", border: "none", cursor: "pointer", flex: 1, minWidth: 0, minHeight: 56, borderRadius: 999, background: active ? "var(--marigold)" : "transparent", color: active ? "var(--on-marigold)" : "var(--ink3)", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 4, padding: "0 2px" }}
             >
               <Glyph name={n.glyph} size={21} />
-              <span style={{ fontFamily: "'Baloo 2', cursive", fontWeight: 700, fontSize: 10.5, lineHeight: 1, maxWidth: "100%", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{n.label}</span>
+              <span style={{ fontFamily: "'Baloo 2', cursive", fontWeight: 700, fontSize: 10, lineHeight: 1, maxWidth: "100%", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{n.label}</span>
               {n.badge ? (
                 <span style={{ position: "absolute", top: 2, right: 6, minWidth: 15, height: 15, padding: "0 3px", borderRadius: 999, background: "var(--redo)", color: "#fff", fontSize: 9.5, fontWeight: 800, display: "grid", placeItems: "center" }}>
                   {n.badge}
