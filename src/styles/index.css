@@ -144,8 +144,11 @@
   display: var(--sbar);
   position: sticky;
   top: 56px;
-  max-height: calc(100vh - 56px);
+  height: calc(100vh - 56px);
   overflow-y: auto;
+  /* Vertical divider so the tab column reads as anchored navigation rather
+     than buttons floating over the content canvas. */
+  border-right: 1px solid var(--line);
 }
 .shell-bottomnav {
   display: var(--bnav);
