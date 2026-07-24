@@ -7,6 +7,7 @@ import { useSettings } from "@/app/SettingsProvider";
 import { useRole, type ViewRole } from "@/app/RoleProvider";
 import { LANGUAGES } from "@/i18n";
 import { Glyph } from "@/icons";
+import { KidSwitcher } from "./KidSwitcher";
 
 const ROLES: { role: ViewRole; label: string }[] = [
   { role: "kid", label: "Kid" },
@@ -18,15 +19,17 @@ export function AppTopBar() {
   const { isDark, toggleTheme } = useSettings();
   const { role, setRole } = useRole();
 
+  // Quiet, borderless icon buttons so the top-right cluster reads as calm
+  // controls rather than three heavy pills competing for attention.
   const iconBtn: React.CSSProperties = {
-    border: "2px solid var(--line)",
+    border: "none",
     cursor: "pointer",
-    minWidth: 38,
-    height: 38,
-    padding: "0 12px",
+    minWidth: 36,
+    height: 36,
+    padding: "0 10px",
     borderRadius: 999,
-    background: "var(--card)",
-    color: "var(--ink2)",
+    background: "transparent",
+    color: "var(--ink3)",
     display: "grid",
     placeItems: "center",
     fontFamily: "'Baloo 2', cursive",
@@ -62,6 +65,9 @@ export function AppTopBar() {
           );
         })}
       </div>
+
+      {/* In kid mode, who's playing — each child enters their own screens */}
+      {role === "kid" && <KidSwitcher />}
 
       <div style={{ flex: 1, minWidth: 0 }} />
       <LanguagePicker buttonStyle={{ ...iconBtn, minWidth: 36, width: 36, padding: 0, flexShrink: 0 }} />

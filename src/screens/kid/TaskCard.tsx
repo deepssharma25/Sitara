@@ -5,8 +5,6 @@ import { Icon } from "@/icons";
 import { ChunkyButton, HalfStar, Star, useLoc } from "@/components/ui";
 import { useT } from "@/i18n";
 
-const MASCOT = "Tara";
-
 export function TaskCard({ task, onDone }: { task: Task; onDone: (task: Task) => void }) {
   const t = useT();
   const L = useLoc();
@@ -49,9 +47,14 @@ export function TaskCard({ task, onDone }: { task: Task; onDone: (task: Task) =>
           )}
 
           {task.state === "awaiting" && (
-            <span className="anim-pulse" style={chip("var(--marigold-soft)", "var(--ink2)")}>
-              {t("task.tellingGrownUp", { mascot: MASCOT })}
-            </span>
+            <div style={{ display: "flex", flexDirection: "column", gap: 4, width: "100%" }}>
+              <span className="anim-pulse" style={{ ...chip("var(--marigold-soft)", "var(--marigold-deep)"), alignSelf: "flex-start" }}>
+                🕒 {t("task.waiting")}
+              </span>
+              <span style={{ fontWeight: 700, fontSize: 11.5, color: "var(--ink3)", lineHeight: 1.25 }}>
+                {t("task.fullStarSoon")}
+              </span>
+            </div>
           )}
 
           {task.state === "verified" && (
@@ -84,7 +87,6 @@ export function TaskCard({ task, onDone }: { task: Task; onDone: (task: Task) =>
 
       {task.state === "redo" && (
         <ChunkyButton
-          tone="teal"
           onClick={() => onDone(task)}
           style={{ flexShrink: 0, fontSize: 17, borderRadius: 22, padding: "12px 16px", minHeight: 56 }}
         >
@@ -97,7 +99,7 @@ export function TaskCard({ task, onDone }: { task: Task; onDone: (task: Task) =>
           <div className="anim-wiggle">
             <HalfStar size={34} />
           </div>
-          <span style={{ fontSize: 11, fontWeight: 800, color: "var(--ink3)" }}>½</span>
+          <span style={{ fontSize: 10.5, fontWeight: 800, color: "var(--ink3)", whiteSpace: "nowrap" }}>{t("task.halfNow")}</span>
         </div>
       )}
 

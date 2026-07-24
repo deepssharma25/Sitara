@@ -15,7 +15,7 @@ import { useSettings } from "@/app/SettingsProvider";
 import { permissionsFor, type AdultRole, type Permissions } from "@/domain/permissions";
 import { repo } from "@/data";
 import { TASK_SORT, type ActivityEvent, type Adult, type Localized, type Kid, type Redemption, type Reward, type RewardLimit, type Task } from "@/domain/types";
-import type { DeclineResult, FamilySnapshot, NewRewardInput, NewTaskInput, RedeemResult, VerifyResult } from "@/data";
+import type { BonusResult, DeclineResult, FamilySnapshot, NewRewardInput, NewTaskInput, RedeemResult, VerifyResult } from "@/data";
 
 interface AppDataValue {
   loading: boolean;
@@ -50,6 +50,10 @@ interface AppDataValue {
   redeemReward: (rewardId: string) => Promise<RedeemResult>;
   /** Set the active kid's reward goal. */
   setGoal: (rewardId: string) => Promise<void>;
+  /** Set or clear a child's optional profile PIN (empty string clears it). */
+  setKidPin: (kidId: string, pin: string) => Promise<void>;
+  /** Grant a complimentary bonus star (1–3) with an optional word of thanks. */
+  grantBonus: (kidId: string, stars: number, byName: string, note?: string) => Promise<BonusResult>;
   /** Approve a chore — full star lands. Optionally attach a word of praise. */
   verifyTask: (taskId: string, praise?: Localized) => Promise<VerifyResult>;
   /** Send a chore back with a friendly note. */
@@ -70,6 +74,7 @@ interface AppDataValue {
 }
 
 const AppDataContext = createContext<AppDataValue | null>(null);
+const ACTIVE_KID_KEY = "sitara.kid.v1";
 
 const sortTasks = (tasks: Task[]) =>
   tasks.slice().sort((a, b) => TASK_SORT[a.state] - TASK_SORT[b.state]);
@@ -79,7 +84,24 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
   const [snap, setSnap] = useState<FamilySnapshot | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [activeKidId, setActiveKidId] = useState<string | null>(null);
+  // The chosen child persists across reloads, so switching to Diya sticks —
+  // she isn't dropped back to "always Aarav" every time the app opens.
+  const [activeKidId, setActiveKidId] = useState<string | null>(() => {
+    try {
+      return localStorage.getItem(ACTIVE_KID_KEY);
+    } catch {
+      return null;
+    }
+  });
+
+  const setActiveKid = useCallback((id: string) => {
+    setActiveKidId(id);
+    try {
+      localStorage.setItem(ACTIVE_KID_KEY, id);
+    } catch {
+      /* storage may be unavailable */
+    }
+  }, []);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -87,7 +109,8 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
     try {
       const data = await repo.getFamily();
       setSnap(data);
-      setActiveKidId((prev) => prev ?? data.kids[0]?.id ?? null);
+      // Keep the stored choice if it still names a real child, else first kid.
+      setActiveKidId((prev) => (prev && data.kids.some((k) => k.id === prev) ? prev : data.kids[0]?.id ?? null));
     } catch (e) {
       setError(e instanceof Error ? e.message : "Couldn't load your family");
     } finally {
@@ -138,6 +161,27 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
     },
     [activeId],
   );
+
+  const setKidPin = useCallback(async (kidId: string, pin: string) => {
+    const updated = await repo.setKidPin(kidId, pin || null);
+    setSnap((prev) =>
+      prev ? { ...prev, kids: prev.kids.map((k) => (k.id === updated.id ? updated : k)) } : prev,
+    );
+  }, []);
+
+  const grantBonus = useCallback(async (kidId: string, stars: number, byName: string, note?: string) => {
+    const result = await repo.grantBonus(kidId, stars, byName, note);
+    setSnap((prev) =>
+      prev
+        ? {
+            ...prev,
+            kids: prev.kids.map((k) => (k.id === result.kid.id ? result.kid : k)),
+            activity: [...(prev.activity ?? []), result.event],
+          }
+        : prev,
+    );
+    return result;
+  }, []);
 
   const adults = snap?.adults ?? [];
   const { actingAdultId } = useSettings();
@@ -259,7 +303,7 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
       adults,
       activeKid,
       activeKidId: activeId,
-      setActiveKid: setActiveKidId,
+      setActiveKid,
       tasksForActiveKid,
       rewards,
       redemptionsForActiveKid,
@@ -274,6 +318,8 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
       completeTask,
       redeemReward,
       setGoal,
+      setKidPin,
+      grantBonus,
       verifyTask,
       redoTask,
       createTask,
@@ -284,7 +330,7 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
       createReward,
       reload: load,
     }),
-    [loading, error, kids, adults, activeKid, activeId, tasksForActiveKid, rewards, redemptionsForActiveKid, awaitingTasks, tasksForKid, kidById, verifierName, actingAdult, can, completeTask, redeemReward, setGoal, verifyTask, redoTask, createTask, approveRedemption, declineRedemption, updateRewardPrice, updateRewardLimit, createReward, load],
+    [loading, error, kids, adults, activeKid, activeId, setActiveKid, tasksForActiveKid, rewards, redemptionsForActiveKid, awaitingTasks, tasksForKid, kidById, verifierName, actingAdult, can, completeTask, redeemReward, setGoal, setKidPin, grantBonus, verifyTask, redoTask, createTask, approveRedemption, declineRedemption, updateRewardPrice, updateRewardLimit, createReward, load],
   );
 
   return <AppDataContext.Provider value={value}>{children}</AppDataContext.Provider>;

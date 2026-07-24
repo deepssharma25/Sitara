@@ -12,19 +12,8 @@ import { PRAISE_NOTES, REDO_REASONS, type Localized, type Task } from "@/domain/
 import { familyWeekCount, minutesWaiting } from "@/domain/insights";
 import type { GardenTheme } from "@/domain/garden";
 import { Icon, Tara, Burst, Confetti, Glyph } from "@/icons";
-import { Star, useLoc } from "@/components/ui";
+import { Button, Star, useLoc } from "@/components/ui";
 import { useT } from "@/i18n";
-
-function useFmtAgo() {
-  const t = useT();
-  return (minutes?: number): string => {
-    if (minutes == null || minutes < 1) return t("p.time.justNow");
-    if (minutes < 60) return t("p.time.min", { n: minutes });
-    const h = Math.floor(minutes / 60);
-    const m = minutes % 60;
-    return m ? t("p.time.hourMin", { h, m }) : t("p.time.hour", { h });
-  };
-}
 
 /** Exact wall-clock stamp for when a chore was sent: "Today, 2:15 pm" or
     "Mon 14 Jul, 6:30 pm". Derived from the real `awaitingSince` timestamp;
@@ -166,27 +155,23 @@ export function VerificationQueue() {
         <EmptyState />
       ) : (
         <>
-          {/* Batch bar — the highest-value fix: clear the queue in one action */}
-          {awaitingTasks.length > 1 && (
+          {/* Batch bar — appears only once the parent has started selecting
+              (via the per-card checkboxes); then it offers select-all + a
+              one-tap clear-the-queue approve. */}
+          {selected.size > 0 && (
             <div style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: 10, marginTop: 14, background: "var(--card)", border: "2px solid var(--line)", borderRadius: 18, padding: "10px 12px" }}>
-              <button
+              <Button
+                variant="secondary"
+                size="sm"
                 onClick={() => setSelected(allSelected ? new Set() : new Set(awaitingTasks.map((task) => task.id)))}
-                style={{ cursor: "pointer", display: "inline-flex", alignItems: "center", gap: 8, border: "2px solid var(--line)", borderRadius: 12, background: "var(--card2)", color: "var(--ink2)", padding: "7px 12px", minHeight: 40, fontFamily: "'Baloo 2', cursive", fontWeight: 800, fontSize: 13.5 }}
               >
                 <Box on={allSelected} />
                 {allSelected ? t("p.verify.clearSel") : t("p.verify.selectAll")}
-              </button>
+              </Button>
               <div style={{ flex: 1, minWidth: 0 }} />
-              {selected.size > 0 && (
-                <button
-                  onClick={approveSelected}
-                  disabled={batching}
-                  className="chunky"
-                  style={{ cursor: "pointer", border: "none", borderRadius: 14, minHeight: 46, padding: "0 16px", background: "var(--teal)", color: "var(--on-teal)", fontFamily: "'Baloo 2', cursive", fontWeight: 800, fontSize: 15, ["--btn-deep" as string]: "var(--teal-deep)", boxShadow: "0 4px 0 var(--teal-deep)", opacity: batching ? 0.7 : 1 }}
-                >
-                  {t("p.verify.approveSelected", { n: selected.size })}
-                </button>
-              )}
+              <Button variant="primary" size="sm" onClick={approveSelected} disabled={batching}>
+                {t("p.verify.approveSelected", { n: selected.size })}
+              </Button>
             </div>
           )}
 
@@ -280,9 +265,9 @@ function QueueCard({
 }) {
   const t = useT();
   const L = useLoc();
-  const fmtAgo = useFmtAgo();
   const sentAt = useSentAt();
   const waited = minutesWaiting(task);
+  const overdue = waited > 60;
   const stamp = sentAt(task);
 
   return (
@@ -299,9 +284,14 @@ function QueueCard({
         </div>
         <div style={{ flex: 1, minWidth: 0 }}>
           <div style={{ fontFamily: "'Baloo 2', cursive", fontWeight: 800, fontSize: 17, lineHeight: 1 }}>{kidName}</div>
-          <div style={{ fontWeight: 700, fontSize: 12.5, color: waited > 60 ? "var(--redo)" : "var(--ink3)" }}>{fmtAgo(waited)}</div>
-          {/* the exact date + day + time it was sent */}
-          {stamp && <div style={{ fontWeight: 700, fontSize: 11, color: "var(--ink3)" }}>{stamp}</div>}
+          {/* One clear timestamp — the exact time it was sent, red once it's
+              been waiting over an hour (no separate, ambiguous "Xh ago" line). */}
+          {stamp && (
+            <div style={{ display: "inline-flex", alignItems: "center", gap: 5, marginTop: 3, fontWeight: 700, fontSize: 12, color: overdue ? "var(--redo)" : "var(--ink3)" }}>
+              {overdue && <Glyph name="clock" size={12} />}
+              {stamp}
+            </div>
+          )}
         </div>
         <span style={{ display: "inline-flex", alignItems: "center", gap: 4, background: "var(--star-soft)", borderRadius: 999, padding: "4px 10px", fontWeight: 800, fontSize: 14, flexShrink: 0 }}>
           <Star size={15} /> ×{task.stars}
@@ -354,23 +344,14 @@ function QueueCard({
         />
       </div>
 
-      {/* actions */}
+      {/* actions — Ask to redo (secondary) sits beside Approve (the confirm) */}
       <div style={{ display: "flex", gap: 10 }}>
-        <button
-          onClick={onRedo}
-          disabled={busy}
-          style={{ cursor: "pointer", flex: 1, minHeight: 50, borderRadius: 14, border: "2px solid var(--line)", background: "var(--card2)", color: "var(--ink2)", fontFamily: "'Baloo 2', cursive", fontWeight: 800, fontSize: 15.5 }}
-        >
+        <Button variant="secondary" onClick={onRedo} disabled={busy} style={{ flex: 1 }}>
           {t("p.verify.redoBtn")}
-        </button>
-        <button
-          onClick={onApprove}
-          disabled={busy}
-          className="chunky"
-          style={{ cursor: "pointer", flex: 1.35, minHeight: 50, border: "none", borderRadius: 14, background: "var(--teal)", color: "var(--on-teal)", fontFamily: "'Baloo 2', cursive", fontWeight: 800, fontSize: 16, ["--btn-deep" as string]: "var(--teal-deep)", boxShadow: "0 4px 0 var(--teal-deep)", opacity: busy ? 0.7 : 1 }}
-        >
+        </Button>
+        <Button variant="primary" onClick={onApprove} disabled={busy} style={{ flex: 1.35 }}>
           {t("p.approve")}
-        </button>
+        </Button>
       </div>
     </div>
   );
@@ -397,12 +378,9 @@ function RedoDialog({ onPick, onCancel }: { onPick: (note: Localized) => void; o
             </button>
           ))}
         </div>
-        <button
-          onClick={onCancel}
-          style={{ cursor: "pointer", marginTop: 12, width: "100%", minHeight: 48, fontFamily: "'Baloo 2', cursive", fontWeight: 800, fontSize: 16, borderRadius: 16, background: "transparent", color: "var(--ink2)", border: "2px solid var(--line)" }}
-        >
+        <Button variant="secondary" block onClick={onCancel} style={{ marginTop: 12 }}>
           {t("p.cancel")}
-        </button>
+        </Button>
       </div>
     </div>
   );

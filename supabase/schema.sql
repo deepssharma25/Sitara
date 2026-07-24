@@ -44,7 +44,8 @@ create table if not exists kids (
   goal_id text,
   streak int not null default 0,
   best int not null default 0,
-  week_map jsonb not null default '[false,false,false,false,false,false,false]'
+  week_map jsonb not null default '[false,false,false,false,false,false,false]',
+  pin text
 );
 create index if not exists kids_family_idx on kids (family_id);
 
@@ -104,9 +105,11 @@ create table if not exists events (
   family_id uuid not null references families (id) on delete cascade,
   kid_id text not null references kids (id) on delete cascade,
   task_id text references tasks (id) on delete set null,
-  type text not null check (type in ('assigned', 'completed', 'verified', 'redo')),
+  type text not null check (type in ('assigned', 'completed', 'verified', 'redo', 'bonus')),
   at timestamptz not null default now(),
-  stars int not null default 0
+  stars int not null default 0,
+  by text,                       -- grown-up who granted a bonus star
+  note text                      -- short appreciation note on a bonus
 );
 create index if not exists events_family_idx on events (family_id);
 create index if not exists events_kid_at_idx on events (kid_id, at);

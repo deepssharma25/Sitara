@@ -55,6 +55,7 @@ export interface Kid {
   streak: number;
   best: number;
   weekMap: boolean[]; // 7 days, Mon..Sun — did a chore that day
+  pin?: string; // optional 4-digit lock so an older child's screens stay private
 }
 
 export interface Adult {
@@ -90,8 +91,9 @@ export interface Task {
 
 /** What happened, and — crucially — when. The activity log stamps every event
     with a full ISO timestamp so the app can read real date / day / time back
-    out for the weekly view and wait-time analytics. */
-export type ActivityType = "assigned" | "completed" | "verified" | "redo";
+    out for the weekly view and wait-time analytics. `bonus` is a complimentary
+    star a grown-up hands out as extra appreciation, outside the chore loop. */
+export type ActivityType = "assigned" | "completed" | "verified" | "redo" | "bonus";
 
 export interface ActivityEvent {
   id: string;
@@ -100,6 +102,8 @@ export interface ActivityEvent {
   type: ActivityType;
   at: string; // ISO timestamp — date, day, and time of the event
   stars: number;
+  by?: string; // the grown-up who granted it (for bonus stars)
+  note?: string; // a short word of appreciation, in whatever language they typed
 }
 
 /** Scarcity window for a privilege. Without one, a child can bank stars and

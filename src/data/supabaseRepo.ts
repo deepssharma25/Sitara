@@ -19,6 +19,7 @@ import { weekMapTodayIndex } from "@/domain/insights";
 import { GARDEN_THEMES, currentThemeIndex } from "@/domain/garden";
 import type { IconName } from "@/icons";
 import type {
+  BonusResult,
   DeclineResult,
   FamilySnapshot,
   NewRewardInput,
@@ -81,6 +82,8 @@ interface EventRow {
   type: string;
   at: string;
   stars: number;
+  by: string | null;
+  note: string | null;
 }
 
 function mapEvent(e: EventRow): ActivityEvent {
@@ -91,6 +94,8 @@ function mapEvent(e: EventRow): ActivityEvent {
     type: e.type as ActivityType,
     at: e.at,
     stars: e.stars,
+    by: e.by ?? undefined,
+    note: e.note ?? undefined,
   };
 }
 
@@ -106,6 +111,7 @@ interface KidRow {
   streak: number;
   best: number;
   week_map: boolean[] | null;
+  pin: string | null;
 }
 
 function mapKid(k: KidRow): Kid {
@@ -120,6 +126,7 @@ function mapKid(k: KidRow): Kid {
     streak: k.streak,
     best: k.best,
     weekMap: k.week_map ?? [false, false, false, false, false, false, false],
+    pin: k.pin ?? undefined,
   };
 }
 
@@ -286,6 +293,37 @@ export function createSupabaseRepo(): SitaraRepo {
         .single();
       if (error) throw error;
       return mapKid(data as KidRow);
+    },
+
+    async setKidPin(kidId, pin) {
+      const db = requireClient();
+      const { data, error } = await db
+        .from("kids")
+        .update({ pin })
+        .eq("id", kidId)
+        .select("*")
+        .single();
+      if (error) throw error;
+      return mapKid(data as KidRow);
+    },
+
+    async grantBonus(kidId, stars, byName, note): Promise<BonusResult> {
+      const db = requireClient();
+      const { data: kidRow, error: kErr } = await db.from("kids").select("*").eq("id", kidId).single();
+      if (kErr) throw kErr;
+      const amount = Math.max(1, Math.min(3, Math.round(stars)));
+      const at = new Date().toISOString();
+      const { data: updatedKid, error: uErr } = await db
+        .from("kids")
+        .update({ stars: kidRow.stars + amount, lifetime: kidRow.lifetime + amount })
+        .eq("id", kidId)
+        .select("*")
+        .single();
+      if (uErr) throw uErr;
+      const event: ActivityEvent = { id: "ev" + Date.now(), kidId, type: "bonus", at, stars: amount, by: byName, note: note?.trim() || undefined };
+      // Best-effort log — the star grant must not fail because analytics did.
+      await db.from("events").insert({ id: event.id, family_id: kidRow.family_id, kid_id: kidId, type: "bonus", at, stars: amount, by: byName, note: note?.trim() || null });
+      return { kid: mapKid(updatedKid as KidRow), event };
     },
 
     async verifyTask(taskId, byName, praise): Promise<VerifyResult> {

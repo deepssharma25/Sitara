@@ -73,8 +73,8 @@ export function RewardsManager() {
                   <div style={{ fontFamily: "'Baloo 2', cursive", fontWeight: 700, fontSize: 12, letterSpacing: 2, color: "var(--marigold-deep)" }}>{r.code}</div>
                 </div>
                 <div style={{ display: "flex", flexDirection: "column", gap: 6, flexShrink: 0 }}>
-                  <button onClick={() => approve(r.id)} className="chunky" style={{ cursor: "pointer", border: "none", borderRadius: 12, padding: "8px 12px", minHeight: 40, background: "var(--teal)", color: "var(--on-teal)", fontFamily: "'Baloo 2', cursive", fontWeight: 800, fontSize: 13.5, ["--btn-deep" as string]: "var(--teal-deep)", boxShadow: "0 3px 0 var(--teal-deep)" }}>{t("p.approve")}</button>
-                  <button onClick={() => setConfirmBack(r)} style={{ cursor: "pointer", border: "2px solid var(--line)", borderRadius: 12, padding: "7px 12px", background: "var(--card)", color: "var(--ink2)", fontFamily: "'Baloo 2', cursive", fontWeight: 800, fontSize: 12.5 }}>{t("p.rewards.sendBack")}</button>
+                  <button onClick={() => approve(r.id)} className="chunky" style={{ cursor: "pointer", border: "none", borderRadius: 12, padding: "8px 12px", minHeight: 40, background: "var(--marigold)", color: "var(--on-marigold)", fontFamily: "'Baloo 2', cursive", fontWeight: 800, fontSize: 13.5, ["--btn-deep" as string]: "var(--marigold-deep)", boxShadow: "0 3px 0 var(--marigold-deep)" }}>{t("p.approve")}</button>
+                  <button onClick={() => setConfirmBack(r)} style={{ cursor: "pointer", border: "2px solid var(--marigold)", borderRadius: 12, padding: "7px 12px", background: "var(--card)", color: "var(--ink)", fontFamily: "'Baloo 2', cursive", fontWeight: 800, fontSize: 12.5 }}>{t("p.rewards.sendBack")}</button>
                 </div>
               </div>
             );

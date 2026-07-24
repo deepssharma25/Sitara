@@ -61,6 +61,22 @@ export function familyWeekCount(activity: ActivityEvent[]): number {
   return activity.filter((e) => e.type === "verified" && new Date(e.at).getTime() >= since).length;
 }
 
+/** Stars a child actually earned in the last 7 days (used for a "days at your
+    pace" projection in the shop). Sums the star value of verified chores. */
+export function weekStarsForKid(kidId: string, activity: ActivityEvent[]): number {
+  return weekVerified(kidId, activity).reduce((sum, e) => sum + e.stars, 0);
+}
+
+/** How many days, at the child's recent earning pace, until they can afford a
+    reward `needed` stars away. Null when there's no recent pace to project from
+    (so the shop shows nothing rather than an infinite / discouraging estimate). */
+export function daysToAfford(needed: number, weekStars: number): number | null {
+  if (needed <= 0) return 0;
+  const perDay = weekStars / WEEK;
+  if (perDay <= 0) return null;
+  return Math.max(1, Math.ceil(needed / perDay));
+}
+
 /** 7 booleans (oldest → newest, Mon-style strip): did this child get a chore
     verified on that calendar day? Drives the per-child activity dots. */
 export function weekStripForKid(kidId: string, activity: ActivityEvent[]): boolean[] {

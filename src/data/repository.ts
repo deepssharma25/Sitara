@@ -55,6 +55,11 @@ export interface DeclineResult {
   kid: Kid; // with stars refunded
 }
 
+export interface BonusResult {
+  kid: Kid; // with bonus stars credited (spendable + lifetime)
+  event: ActivityEvent; // the timestamped appreciation entry
+}
+
 export interface SitaraRepo {
   /** Load everything the kid views need in one round-trip. */
   getFamily(): Promise<FamilySnapshot>;
@@ -78,6 +83,16 @@ export interface SitaraRepo {
 
   /** Set the kid's chosen reward goal (the one the Wallet progress bar tracks). */
   setGoal(kidId: string, rewardId: string): Promise<Kid>;
+
+  /** Set or clear a child's optional 4-digit profile PIN (null clears it). */
+  setKidPin(kidId: string, pin: string | null): Promise<Kid>;
+
+  /**
+   * Grant a complimentary bonus star (or a few) as extra appreciation — credits
+   * the child's spendable AND lifetime stars and logs a timestamped `bonus`
+   * event crediting `byName`, with an optional short note.
+   */
+  grantBonus(kidId: string, stars: number, byName: string, note?: string): Promise<BonusResult>;
 
   /**
    * Adult verifies a chore: full star lands — credits the kid's spendable AND

@@ -7,6 +7,7 @@ import { GARDEN_THEMES, currentThemeIndex } from "@/domain/garden";
 import { weekMapTodayIndex } from "@/domain/insights";
 import { limitState } from "@/domain/economy";
 import type {
+  BonusResult,
   DeclineResult,
   FamilySnapshot,
   NewRewardInput,
@@ -151,6 +152,40 @@ export function createMockRepo(): SitaraRepo {
       snap.kids = snap.kids.map((k) => (k.id === kidId ? updatedKid : k));
       save(snap);
       return delay(updatedKid);
+    },
+
+    async setKidPin(kidId, pin) {
+      const snap = load();
+      const kid = snap.kids.find((k) => k.id === kidId);
+      if (!kid) throw new Error("Kid not found");
+      const updatedKid = { ...kid, pin: pin ?? undefined };
+      snap.kids = snap.kids.map((k) => (k.id === kidId ? updatedKid : k));
+      save(snap);
+      return delay(updatedKid);
+    },
+
+    async grantBonus(kidId, stars, byName, note): Promise<BonusResult> {
+      const snap = load();
+      const kid = snap.kids.find((k) => k.id === kidId);
+      if (!kid) throw new Error("Kid not found");
+      const amount = Math.max(1, Math.min(3, Math.round(stars)));
+      const at = nowISO();
+      // Bonus stars are permanent progress too — lifetime grows, so the garden
+      // benefits, just like a verified chore.
+      const updatedKid = { ...kid, stars: kid.stars + amount, lifetime: kid.lifetime + amount };
+      const event: ActivityEvent = {
+        id: "ev" + Date.now(),
+        kidId,
+        type: "bonus",
+        at,
+        stars: amount,
+        by: byName,
+        note: note?.trim() || undefined,
+      };
+      snap.kids = snap.kids.map((k) => (k.id === kidId ? updatedKid : k));
+      snap.activity = [...(snap.activity ?? []), event];
+      save(snap);
+      return delay({ kid: updatedKid, event });
     },
 
     async verifyTask(taskId, byName, praise): Promise<VerifyResult> {

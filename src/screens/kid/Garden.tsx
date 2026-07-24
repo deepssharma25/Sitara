@@ -7,8 +7,8 @@ import { useAppData } from "@/app/AppDataProvider";
 import { useSettings } from "@/app/SettingsProvider";
 import { useToast } from "@/app/ToastProvider";
 import { useT, useQuote, loc, type LangCode } from "@/i18n";
-import { GARDEN_THEMES, currentThemeIndex, gardenProgress, type GardenTheme } from "@/domain/garden";
-import { Companion, Glyph, Tara } from "@/icons";
+import { GARDEN_THEMES, currentThemeIndex, gardenProgress, inSeasonTheme, themeInSeason, type GardenTheme } from "@/domain/garden";
+import { Glyph, Tara } from "@/icons";
 import { useLoc } from "@/components/ui";
 import { GardenScene } from "./GardenScene";
 
@@ -33,6 +33,11 @@ export function Garden() {
   const lifetime = activeKid?.lifetime ?? 0;
   const current = currentThemeIndex(lifetime);
   const prog = useMemo(() => gardenProgress(lifetime), [lifetime]);
+
+  // Festival spotlight: which theme's season is happening right now (if any).
+  const season = useMemo(() => inSeasonTheme(), []);
+  const seasonIndex = season ? GARDEN_THEMES.indexOf(season) : -1;
+  const seasonUnlocked = seasonIndex >= 0 && seasonIndex <= current;
 
   if (!activeKid) return null;
 
@@ -65,14 +70,45 @@ export function Garden() {
         {t("garden.title")}
       </h1>
 
+      {/* Festival spotlight — a yearly engagement spike when a theme is in season */}
+      {season && (
+        <button
+          onClick={() =>
+            seasonUnlocked
+              ? setFocus(seasonIndex)
+              : toast(t("garden.lockedToast", { n: season.at - lifetime, name: L(season.name) }))
+          }
+          style={{ marginTop: 12, width: "100%", cursor: "pointer", display: "flex", alignItems: "center", gap: 12, textAlign: "left", border: "2px solid var(--marigold)", background: "var(--marigold-soft)", borderRadius: 20, padding: 10 }}
+        >
+          <span style={{ flexShrink: 0, width: 52, height: 52, borderRadius: 14, overflow: "hidden", boxShadow: "var(--shadow-sm)" }}>
+            <GardenScene theme={season} size={74} showCompanion={false} rounded={0} />
+          </span>
+          <span style={{ flex: 1, minWidth: 0 }}>
+            <span style={{ display: "block", fontFamily: "'Baloo 2', cursive", fontWeight: 800, fontSize: 15.5, color: "var(--marigold-deep)", lineHeight: 1.15 }}>
+              {t("garden.festivalHere", { name: L(season.name) })}
+            </span>
+            <span style={{ display: "block", fontWeight: 800, fontSize: 12.5, color: "var(--ink2)", marginTop: 1 }}>
+              {seasonUnlocked ? t("garden.festivalVisit") : t("garden.festivalSoon", { n: season.at - lifetime })}
+            </span>
+          </span>
+        </button>
+      )}
+
       {/* Hero: the focused theme's scene */}
       <div style={{ marginTop: 14, background: "var(--card)", border: "2px solid var(--line)", borderRadius: 28, padding: 16, boxShadow: "var(--shadow)" }}>
         <div className="tara-glow" style={{ display: "block", animation: "floaty 3.4s ease-in-out infinite", lineHeight: 0 }}>
           <GardenScene theme={theme} size={Math.min(500, TRAIL_W + 128)} />
         </div>
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, marginTop: 12 }}>
-          <div>
-            <div style={{ fontFamily: "'Baloo 2', cursive", fontWeight: 800, fontSize: 24 }}>{L(theme.name)}</div>
+          <div style={{ minWidth: 0 }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+              <span style={{ fontFamily: "'Baloo 2', cursive", fontWeight: 800, fontSize: 24 }}>{L(theme.name)}</span>
+              {themeInSeason(theme) && (
+                <span style={{ background: "var(--marigold)", color: "var(--on-marigold)", borderRadius: 999, padding: "3px 10px", fontFamily: "'Baloo 2', cursive", fontWeight: 800, fontSize: 11.5, whiteSpace: "nowrap" }}>
+                  {t("garden.inSeason")}
+                </span>
+              )}
+            </div>
             <div style={{ fontWeight: 800, fontSize: 13, color: "var(--ink2)" }}>
               {isCurrentFocused ? t("garden.lifetimeStars", { n: lifetime }) : t("garden.unlockedAt", { n: theme.at })}
             </div>
@@ -118,6 +154,7 @@ export function Garden() {
             y={points[i].y}
             state={i < current ? "reached" : i === current ? "current" : "locked"}
             focused={i === focused}
+            inSeason={themeInSeason(th)}
             lang={lang}
             onTap={() => tapNode(i)}
           />
@@ -143,6 +180,7 @@ function TrailNode({
   y,
   state,
   focused,
+  inSeason,
   lang,
   onTap,
 }: {
@@ -151,6 +189,7 @@ function TrailNode({
   y: number;
   state: "reached" | "current" | "locked";
   focused: boolean;
+  inSeason: boolean;
   lang: LangCode;
   onTap: () => void;
 }) {
@@ -158,6 +197,8 @@ function TrailNode({
   const locked = state === "locked";
   const ringColor = state === "current" ? "var(--marigold)" : locked ? "var(--line)" : theme.accent;
   const label = loc(theme.name, lang);
+  // The scene is landscape (300×210); widen it so it covers the round node.
+  const sceneW = Math.round((size * 300) / 210);
 
   return (
     <button
@@ -174,22 +215,43 @@ function TrailNode({
         border: `${state === "current" ? 4 : 3}px solid ${ringColor}`,
         outline: focused && !locked ? "3px solid var(--focus)" : "none",
         outlineOffset: 2,
-        background: locked ? "var(--card2)" : theme.sky[1],
+        background: "var(--card2)",
         boxShadow: state === "current" ? "0 6px 16px rgba(0,0,0,.16)" : "var(--shadow-sm)",
         cursor: "pointer",
-        display: "grid",
-        placeItems: "center",
         padding: 0,
         overflow: "visible",
       }}
     >
-      {locked ? (
-        <span style={{ color: "var(--ink3)", display: "grid", placeItems: "center", gap: 1 }}>
-          <Glyph name="star" size={18} />
-          <span style={{ fontSize: 9.5, fontWeight: 800 }}>{theme.at}✦</span>
+      {/* Distinct per-theme art (rain / diyas / holi / wheat / snow / stars),
+          clipped to the circle. Locked stops show a dimmed teaser of what's
+          coming, so a distant milestone feels worth the climb. */}
+      <span style={{ position: "absolute", inset: 0, borderRadius: "50%", overflow: "hidden" }}>
+        <span
+          style={{
+            position: "absolute",
+            top: 0,
+            left: "50%",
+            width: sceneW,
+            transform: "translateX(-50%)",
+            lineHeight: 0,
+            filter: locked ? "grayscale(0.3) brightness(0.96)" : "none",
+            opacity: locked ? 0.85 : 1,
+          }}
+        >
+          <GardenScene theme={theme} size={sceneW} showCompanion={!locked} showMotif rounded={0} />
         </span>
-      ) : (
-        <Companion stage={theme.stage} size={size - 16} />
+      </span>
+
+      {/* locked → show the star threshold over the teaser */}
+      {locked && (
+        <span style={{ position: "absolute", left: "50%", bottom: 3, transform: "translateX(-50%)", display: "inline-flex", alignItems: "center", gap: 2, background: "var(--card)", borderRadius: 999, padding: "1px 7px", fontFamily: "'Baloo 2', cursive", fontWeight: 800, fontSize: 9.5, color: "var(--ink2)", boxShadow: "var(--shadow-sm)" }}>
+          <Glyph name="star" size={10} /> {theme.at}
+        </span>
+      )}
+
+      {/* festival sparkle when this stop's season is happening now */}
+      {inSeason && !locked && (
+        <span aria-hidden="true" style={{ position: "absolute", top: -6, right: -6, fontSize: 16 }}>🎉</span>
       )}
 
       {/* name chip */}

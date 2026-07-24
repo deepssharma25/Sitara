@@ -1,5 +1,6 @@
 /* PARENT — Settings: household members, appearance (theme), kid-screen
    language, a house-rule reminder, and sign out. English-only. */
+import { useState } from "react";
 import { useAuth } from "@/auth/AuthProvider";
 import { useSettings } from "@/app/SettingsProvider";
 import { useAppData } from "@/app/AppDataProvider";
@@ -73,6 +74,15 @@ export function Settings() {
         </div>
       </Card>
 
+      {/* Optional per-child PIN so an older child's screens stay private */}
+      <Card title={t("p.settings.pinTitle")}>
+        <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+          {kids.map((k) => (
+            <PinRow key={k.id} kidId={k.id} name={k.name} avatar={k.avatar} hasPin={!!k.pin} />
+          ))}
+        </div>
+      </Card>
+
       <Card title={t("p.settings.appearance")}>
         <Segmented options={THEMES.map((th) => ({ id: th.id, label: t(th.key) }))} value={theme} onChange={setTheme} />
       </Card>
@@ -112,6 +122,56 @@ export function Settings() {
       >
         {t("p.settings.logout")}
       </button>
+    </div>
+  );
+}
+
+function PinRow({ kidId, name, avatar, hasPin }: { kidId: string; name: string; avatar: Parameters<typeof Icon>[0]["name"]; hasPin: boolean }) {
+  const t = useT();
+  const { setKidPin } = useAppData();
+  const [editing, setEditing] = useState(false);
+  const [val, setVal] = useState("");
+
+  async function save() {
+    if (val.length !== 4) return;
+    await setKidPin(kidId, val);
+    setEditing(false);
+    setVal("");
+  }
+
+  return (
+    <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap", background: "var(--card2)", borderRadius: 16, padding: "10px 12px" }}>
+      <span style={{ width: 36, height: 36, borderRadius: "50%", background: "var(--card)", display: "grid", placeItems: "center", flexShrink: 0 }}>
+        <Icon name={avatar} size={28} />
+      </span>
+      <span style={{ flex: 1, minWidth: 80, fontFamily: "'Baloo 2', cursive", fontWeight: 800, fontSize: 15 }}>{name}</span>
+      {editing ? (
+        <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+          <input
+            value={val}
+            onChange={(e) => setVal(e.target.value.replace(/\D/g, "").slice(0, 4))}
+            inputMode="numeric"
+            autoFocus
+            placeholder="1234"
+            aria-label={t("p.settings.pinFor", { name })}
+            style={{ width: 84, letterSpacing: 6, textAlign: "center", border: "2px solid var(--line)", borderRadius: 12, background: "var(--card)", color: "var(--ink)", padding: "8px 10px", fontFamily: "'Baloo 2', cursive", fontWeight: 800, fontSize: 16 }}
+          />
+          <button onClick={save} disabled={val.length !== 4} className="chunky" style={{ cursor: "pointer", border: "none", borderRadius: 12, minHeight: 40, padding: "0 12px", background: val.length === 4 ? "var(--marigold)" : "var(--card)", color: val.length === 4 ? "var(--on-marigold)" : "var(--ink3)", fontFamily: "'Baloo 2', cursive", fontWeight: 800, fontSize: 13.5, ["--btn-deep" as string]: "var(--marigold-deep)", boxShadow: val.length === 4 ? "0 3px 0 var(--marigold-deep)" : "none" }}>
+            {t("p.settings.pinSave")}
+          </button>
+        </div>
+      ) : hasPin ? (
+        <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+          <span style={{ fontWeight: 800, fontSize: 12.5, color: "var(--good)" }}>{t("p.settings.pinOn")}</span>
+          <button onClick={() => setKidPin(kidId, "")} style={{ cursor: "pointer", border: "2px solid var(--line)", borderRadius: 12, background: "var(--card)", color: "var(--ink2)", padding: "6px 10px", fontFamily: "'Baloo 2', cursive", fontWeight: 800, fontSize: 12.5 }}>
+            {t("p.settings.pinRemove")}
+          </button>
+        </div>
+      ) : (
+        <button onClick={() => setEditing(true)} style={{ cursor: "pointer", border: "2px dashed var(--line)", borderRadius: 12, background: "var(--card)", color: "var(--ink2)", padding: "6px 12px", fontFamily: "'Baloo 2', cursive", fontWeight: 800, fontSize: 12.5 }}>
+          {t("p.settings.setPin")}
+        </button>
+      )}
     </div>
   );
 }
