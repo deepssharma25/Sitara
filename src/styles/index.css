@@ -49,10 +49,80 @@
 }
 
 /* Chunky primary button: the solid offset "shadow" collapses on press. */
+.chunky:hover:not(:disabled) {
+  filter: brightness(1.04);
+}
 .chunky:active {
   transform: translateY(4px);
   box-shadow: 0 1px 0 var(--btn-deep) !important;
 }
+
+/* ===========================================================================
+   Button system (the DLS button). One class-driven component so every button
+   shares padding, radius and interaction states (hover / press / focus /
+   disabled). Variants: primary + teal (filled, chunky), secondary + danger
+   (outline), ghost (bare). Sizes: sm / md / lg. Modifiers: --block, --pill.
+   =========================================================================== */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  border: 2px solid transparent;
+  border-radius: 14px;
+  font-family: "Baloo 2", cursive;
+  font-weight: 800;
+  line-height: 1;
+  white-space: nowrap;
+  -webkit-user-select: none;
+  user-select: none;
+  transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.12s ease,
+    border-color 0.12s ease, filter 0.12s ease;
+}
+.btn:disabled {
+  cursor: default;
+  opacity: 0.5;
+  box-shadow: none !important;
+  transform: none !important;
+  filter: none !important;
+}
+.btn--block { width: 100%; }
+.btn--pill { border-radius: 999px; }
+
+/* Sizes */
+.btn--sm { min-height: 40px; padding: 0 14px; font-size: 13.5px; border-radius: 12px; }
+.btn--md { min-height: 48px; padding: 0 18px; font-size: 15px; }
+.btn--lg { min-height: 54px; padding: 0 22px; font-size: 17px; border-radius: 16px; }
+.btn--sm.btn--pill,
+.btn--md.btn--pill,
+.btn--lg.btn--pill { border-radius: 999px; }
+
+/* Primary — marigold, chunky offset shadow */
+.btn--primary { background: var(--marigold); color: var(--on-marigold); box-shadow: 0 4px 0 var(--marigold-deep); }
+.btn--primary:hover:not(:disabled) { filter: brightness(1.04); transform: translateY(-1px); box-shadow: 0 5px 0 var(--marigold-deep); }
+.btn--primary:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 var(--marigold-deep); }
+
+/* Teal primary — kid-facing actions */
+.btn--teal { background: var(--teal); color: var(--on-teal); box-shadow: 0 4px 0 var(--teal-deep); }
+.btn--teal:hover:not(:disabled) { filter: brightness(1.05); transform: translateY(-1px); box-shadow: 0 5px 0 var(--teal-deep); }
+.btn--teal:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 var(--teal-deep); }
+
+/* Secondary — the alternate action: no fill, marigold outline (product rule:
+   every secondary button carries the yellow border app-wide). */
+.btn--secondary { background: var(--card); color: var(--ink); border-color: var(--marigold); }
+.btn--secondary:hover:not(:disabled) { background: var(--marigold-soft); border-color: var(--marigold-deep); }
+.btn--secondary:active:not(:disabled) { transform: translateY(1px); background: var(--marigold-soft); }
+
+/* Ghost — bare, for low-emphasis controls */
+.btn--ghost { background: transparent; color: var(--ink2); }
+.btn--ghost:hover:not(:disabled) { background: var(--card2); }
+.btn--ghost:active:not(:disabled) { transform: translateY(1px); }
+
+/* Danger — outline in the redo colour (send-back, decline) */
+.btn--danger { background: var(--card); color: var(--redo); border-color: var(--redo-soft); }
+.btn--danger:hover:not(:disabled) { background: var(--redo-soft); }
+.btn--danger:active:not(:disabled) { transform: translateY(1px); }
 
 /* App shell: sidebar on web (>=768px), floating bottom nav on mobile.
    The tokens --shell / --sbar / --bnav flip at the 768px breakpoint. */

@@ -172,7 +172,7 @@ export function StarWallet({ onGoShop }: { onGoShop: () => void }) {
             <button
               onClick={onGoShop}
               className="chunky"
-              style={{ border: "none", cursor: "pointer", marginTop: 12, width: "100%", fontFamily: "'Baloo 2', cursive", fontWeight: 800, fontSize: 18, color: "var(--on-teal)", background: "var(--teal)", borderRadius: 999, padding: 12, minHeight: 52, ["--btn-deep" as string]: "var(--teal-deep)", boxShadow: "0 4px 0 var(--teal-deep)" }}
+              style={{ border: "none", cursor: "pointer", marginTop: 12, width: "100%", fontFamily: "'Baloo 2', cursive", fontWeight: 800, fontSize: 18, color: "var(--on-marigold)", background: "var(--marigold)", borderRadius: 999, padding: 12, minHeight: 52, ["--btn-deep" as string]: "var(--marigold-deep)", boxShadow: "0 4px 0 var(--marigold-deep)" }}
             >
               {t("wallet.youMadeIt")}
             </button>

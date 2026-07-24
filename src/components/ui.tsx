@@ -1,7 +1,7 @@
 /* Small shared primitives that encode Sitara's design rules so screens stay
    declarative: bilingual text, the chunky offset-shadow button, the star mark,
    and the night-sky starfield. */
-import type { ButtonHTMLAttributes, ReactNode } from "react";
+import type { ButtonHTMLAttributes, CSSProperties, ReactNode } from "react";
 import type { Localized } from "@/domain/types";
 import { useSettings } from "@/app/SettingsProvider";
 import { loc } from "@/i18n";
@@ -19,38 +19,56 @@ export function useLoc() {
   return (value: Localized | undefined) => loc(value, lang);
 }
 
-type Tone = "marigold" | "teal";
+/* ── The DLS Button ────────────────────────────────────────────────────────
+   One button for the whole app. Padding, radius and every interaction state
+   (hover / press / focus / disabled) live in .btn-* CSS (see index.css); this
+   component just picks the variant + size. Callers may still pass `style` for
+   layout (width, margins) but should NOT restyle colour/shadow — pick a variant.
 
-interface ChunkyButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
-  tone?: Tone;
+   Variants:
+     primary   — the main action (marigold, chunky press)
+     teal      — kid-facing primary (teal, chunky press)
+     secondary — an alternative action (neutral outline, no fill)
+     ghost     — low-emphasis (bare, hover tint)
+     danger    — destructive/return (redo outline)
+   Sizes: sm / md / lg.  Modifiers: block (full width), pill (rounded). */
+export type ButtonVariant = "primary" | "teal" | "secondary" | "ghost" | "danger";
+export type ButtonSize = "sm" | "md" | "lg";
+
+interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
+  variant?: ButtonVariant;
+  size?: ButtonSize;
+  block?: boolean;
+  pill?: boolean;
   children: ReactNode;
 }
 
-/** Primary action button with the solid offset "shadow" that collapses on press. */
-export function ChunkyButton({ tone = "marigold", children, style, ...rest }: ChunkyButtonProps) {
-  const bg = tone === "marigold" ? "var(--marigold)" : "var(--teal)";
-  const fg = tone === "marigold" ? "var(--on-marigold)" : "var(--on-teal)";
-  const deep = tone === "marigold" ? "var(--marigold-deep)" : "var(--teal-deep)";
+export function Button({ variant = "primary", size = "md", block, pill, className, children, ...rest }: ButtonProps) {
+  const cls = ["btn", `btn--${variant}`, `btn--${size}`, block && "btn--block", pill && "btn--pill", className]
+    .filter(Boolean)
+    .join(" ");
   return (
-    <button
-      {...rest}
-      className={`chunky ${rest.className ?? ""}`}
-      style={{
-        border: "none",
-        cursor: "pointer",
-        fontFamily: "'Baloo 2', cursive",
-        fontWeight: 800,
-        color: fg,
-        background: bg,
-        // exposed so :active can collapse the offset shadow (see index.css)
-        ["--btn-deep" as string]: deep,
-        boxShadow: `0 5px 0 ${deep}`,
-        transition: "transform .15s, box-shadow .15s",
-        ...style,
-      }}
-    >
+    <button {...rest} className={cls}>
       {children}
     </button>
+  );
+}
+
+interface ChunkyButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
+  tone?: "marigold" | "teal";
+  children: ReactNode;
+}
+
+/** Back-compat wrapper — the original primary button, now powered by <Button>
+    so it inherits the shared hover/press states. Legacy inline box-shadow is
+    dropped (the variant owns the shadow); layout styles pass through. */
+export function ChunkyButton({ tone = "marigold", children, style, ...rest }: ChunkyButtonProps) {
+  const { boxShadow, ...layoutStyle } = (style ?? {}) as CSSProperties;
+  void boxShadow;
+  return (
+    <Button variant={tone === "teal" ? "teal" : "primary"} style={layoutStyle} {...rest}>
+      {children}
+    </Button>
   );
 }
 

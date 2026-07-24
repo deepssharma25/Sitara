@@ -37,7 +37,9 @@
       "Bash(node /private/tmp/claude-501/-Users-deeps-Documents-Claude-design-handoff-sitara/acaafc57-18ef-4d05-a177-0e6245719ecf/scratchpad/strings11.mjs)",
       "Bash(node /private/tmp/claude-501/-Users-deeps-Documents-Claude-design-handoff-sitara/acaafc57-18ef-4d05-a177-0e6245719ecf/scratchpad/strings12.mjs)",
       "Bash(curl -s -o /dev/null -w \"%{http_code}\" http://localhost:5173/)",
-      "Bash(curl -s -o /dev/null -w \"server:%{http_code}\\\\n\" http://localhost:5173/)"
+      "Bash(curl -s -o /dev/null -w \"server:%{http_code}\\\\n\" http://localhost:5173/)",
+      "Bash(echo \"EXIT: $?\")",
+      "Bash(curl -s -o /dev/null -w \"%{http_code}\" http://localhost:5174/)"
     ]
   }
 }

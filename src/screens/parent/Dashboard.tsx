@@ -17,7 +17,7 @@ import {
 } from "@/domain/insights";
 import type { ActivityEvent, Kid, Task, TaskState } from "@/domain/types";
 import { Icon, Glyph } from "@/icons";
-import { Star, useLoc } from "@/components/ui";
+import { Button, Star, useLoc } from "@/components/ui";
 import { useT, type StringKey } from "@/i18n";
 
 type TFn = ReturnType<typeof useT>;
@@ -109,13 +109,9 @@ export function Dashboard({
               {t("p.insights.mins", { n: avgWait })} · {t("p.dash.headlineWait")}
             </div>
           </div>
-          <button
-            onClick={onVerify}
-            className="chunky"
-            style={{ flexShrink: 0, cursor: "pointer", border: "none", borderRadius: 14, background: "var(--marigold)", color: "var(--on-marigold)", padding: "11px 16px", minHeight: 44, fontFamily: "'Baloo 2', cursive", fontWeight: 800, fontSize: 15, ["--btn-deep" as string]: "var(--marigold-deep)", boxShadow: "0 4px 0 var(--marigold-deep)" }}
-          >
+          <Button variant="primary" size="sm" onClick={onVerify} style={{ flexShrink: 0 }}>
             {t("p.dash.reviewNow")}
-          </button>
+          </Button>
         </div>
       )}
 
@@ -206,20 +202,20 @@ function BonusDialog({ kid, onCancel, onGrant }: { kid: Kid; onCancel: () => voi
         />
 
         <div style={{ display: "flex", gap: 10, marginTop: 18 }}>
-          <button onClick={onCancel} disabled={busy} style={{ flex: 1, minHeight: 50, cursor: "pointer", borderRadius: 16, border: "2px solid var(--line)", background: "var(--card2)", color: "var(--ink2)", fontFamily: "'Baloo 2', cursive", fontWeight: 800, fontSize: 15.5 }}>
+          <Button variant="secondary" onClick={onCancel} disabled={busy} style={{ flex: 1 }}>
             {t("p.cancel")}
-          </button>
-          <button
+          </Button>
+          <Button
+            variant="primary"
             onClick={() => {
               setBusy(true);
               onGrant(stars, note.trim() || undefined);
             }}
             disabled={busy}
-            className="chunky"
-            style={{ flex: 1.4, minHeight: 50, cursor: "pointer", border: "none", borderRadius: 16, background: "var(--marigold)", color: "var(--on-marigold)", fontFamily: "'Baloo 2', cursive", fontWeight: 800, fontSize: 16, ["--btn-deep" as string]: "var(--marigold-deep)", boxShadow: "0 4px 0 var(--marigold-deep)", opacity: busy ? 0.7 : 1 }}
+            style={{ flex: 1.4 }}
           >
             {t("p.bonus.grant")}
-          </button>
+          </Button>
         </div>
       </div>
     </div>
@@ -320,20 +316,14 @@ function ChildCard({ kid, activity, view, canAssign, canBonus, onAssign, onBonus
       {(canAssign || canBonus) && (
         <div style={{ display: "flex", gap: 8, marginTop: "auto", paddingTop: 14 }}>
           {canBonus && (
-            <button
-              onClick={onBonus}
-              style={{ flex: 1, minHeight: 44, cursor: "pointer", border: "2px solid var(--marigold)", borderRadius: 14, background: "var(--marigold-soft)", color: "var(--ink)", fontFamily: "'Baloo 2', cursive", fontWeight: 800, fontSize: 14 }}
-            >
+            <Button variant="secondary" size="sm" onClick={onBonus} style={{ flex: 1 }}>
               {t("p.bonus.give")}
-            </button>
+            </Button>
           )}
           {canAssign && (
-            <button
-              onClick={onAssign}
-              style={{ flex: 1, minHeight: 44, cursor: "pointer", border: "2px solid var(--line)", borderRadius: 14, background: "var(--card)", color: "var(--teal-text)", fontFamily: "'Baloo 2', cursive", fontWeight: 800, fontSize: 14 }}
-            >
+            <Button variant="primary" size="sm" onClick={onAssign} style={{ flex: 1 }}>
               {t("p.dash.assign")}
-            </button>
+            </Button>
           )}
         </div>
       )}

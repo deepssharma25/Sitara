@@ -87,7 +87,6 @@ export function TaskCard({ task, onDone }: { task: Task; onDone: (task: Task) =>
 
       {task.state === "redo" && (
         <ChunkyButton
-          tone="teal"
           onClick={() => onDone(task)}
           style={{ flexShrink: 0, fontSize: 17, borderRadius: 22, padding: "12px 16px", minHeight: 56 }}
         >
