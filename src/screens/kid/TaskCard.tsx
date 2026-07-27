@@ -2,7 +2,7 @@
    depend on the task state (pending / awaiting / verified / redo). */
 import type { Task } from "@/domain/types";
 import { Icon } from "@/icons";
-import { ChunkyButton, HalfStar, Star, useLoc } from "@/components/ui";
+import { Button, ChunkyButton, HalfStar, Star, useLoc } from "@/components/ui";
 import { useT } from "@/i18n";
 
 export function TaskCard({ task, onDone }: { task: Task; onDone: (task: Task) => void }) {
@@ -48,7 +48,7 @@ export function TaskCard({ task, onDone }: { task: Task; onDone: (task: Task) =>
 
           {task.state === "awaiting" && (
             <div style={{ display: "flex", flexDirection: "column", gap: 4, width: "100%" }}>
-              <span className="anim-pulse" style={{ ...chip("var(--marigold-soft)", "var(--marigold-deep)"), alignSelf: "flex-start" }}>
+              <span className="anim-pulse" style={{ ...chip("var(--marigold-soft)", "var(--warn-strong)"), alignSelf: "flex-start" }}>
                 🕒 {t("task.waiting")}
               </span>
               <span style={{ fontWeight: 700, fontSize: 11.5, color: "var(--ink3)", lineHeight: 1.25 }}>
@@ -58,20 +58,20 @@ export function TaskCard({ task, onDone }: { task: Task; onDone: (task: Task) =>
           )}
 
           {task.state === "verified" && (
-            <span style={chip("var(--good-soft)", "var(--good)")}>
+            <span style={chip("var(--good-soft)", "var(--good-strong)")}>
               <svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M4 13 L10 19 L20 6" stroke="var(--good)" strokeWidth={3.5} fill="none" strokeLinecap="round" strokeLinejoin="round" />
+                <path d="M4 13 L10 19 L20 6" stroke="var(--good-strong)" strokeWidth={3.5} fill="none" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
               {t("task.cheerFrom", { name: task.verifiedBy ?? t("task.aGrownUp") })}
             </span>
           )}
 
           {task.state === "verified" && task.praise && (
-            <span style={chip("var(--marigold-soft)", "var(--marigold-deep)")}>💛 {L(task.praise)}</span>
+            <span style={chip("var(--marigold-soft)", "var(--warn-strong)")}>💛 {L(task.praise)}</span>
           )}
 
           {task.state === "redo" && task.redoNote && (
-            <span style={chip("var(--redo-soft)", "var(--redo)")}>↺ {L(task.redoNote)}</span>
+            <span style={chip("var(--redo-soft)", "var(--redo-strong)")}>↺ {L(task.redoNote)}</span>
           )}
         </div>
       </div>
@@ -85,13 +85,17 @@ export function TaskCard({ task, onDone }: { task: Task; onDone: (task: Task) =>
         </ChunkyButton>
       )}
 
+      {/* "Again!" is a different action from "Done!" — a redo, not a complete —
+          so it gets the outline (secondary) treatment, mirroring the parent
+          Verify screen's outline "Ask to redo" beside the solid "Approve". */}
       {task.state === "redo" && (
-        <ChunkyButton
+        <Button
+          variant="secondary"
           onClick={() => onDone(task)}
           style={{ flexShrink: 0, fontSize: 17, borderRadius: 22, padding: "12px 16px", minHeight: 56 }}
         >
           {t("task.again")}
-        </ChunkyButton>
+        </Button>
       )}
 
       {task.state === "awaiting" && (

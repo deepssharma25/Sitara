@@ -87,7 +87,7 @@ export function KidToday() {
           <span style={{ flexShrink: 0, lineHeight: 0 }}>
             <Tara mood="happy" size={34} />
           </span>
-          <span style={{ fontWeight: 800, fontSize: 13.5, color: "var(--marigold-deep)", lineHeight: 1.35 }}>{quote}</span>
+          <span style={{ fontWeight: 800, fontSize: 13.5, color: "var(--warn-strong)", lineHeight: 1.35 }}>{quote}</span>
         </div>
       )}
 

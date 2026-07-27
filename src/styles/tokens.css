@@ -12,8 +12,8 @@ body {
   --card: #fffcf5;
   --card2: #fbedd6;
   --ink: #38281a;
-  --ink2: #77614c;
-  --ink3: #a68f76;
+  --ink2: #6b5540;
+  --ink3: #75634e;
   --line: rgba(122, 86, 44, 0.16);
   --marigold: #ffad33;
   --marigold-deep: #d98a0f;
@@ -23,13 +23,23 @@ body {
   --teal-deep: #0a5f57;
   --on-teal: #ffffff;
   --teal-soft: rgba(14, 129, 118, 0.1);
-  --teal-text: #0e8176;
+  --teal-text: #0b6a60;
   --star: #ffb300;
   --star-soft: rgba(255, 179, 0, 0.15);
   --good: #2e8f55;
   --good-soft: rgba(46, 158, 91, 0.13);
   --redo: #c9432b;
   --redo-soft: rgba(226, 92, 58, 0.13);
+  --on-redo: #ffffff;
+  /* Solid, high-contrast text/icon colors for use ON the matching -soft pill
+     backgrounds (and other tinted chips). Tuned to clear WCAG 4.5:1 in this
+     theme; the dark theme block overrides each with a light counterpart. */
+  --warn-strong: #875200;
+  --good-strong: #1c6b3f;
+  --redo-strong: #a8341a;
+  --info-strong: #0b6a60;
+  /* Focus ring — must clear 3:1 against both theme backgrounds (1.4.11). */
+  --focus-ring: #b25a00;
   --focus: #8a5cf6;
   --scrim: rgba(56, 35, 10, 0.5);
   --shadow: 0 10px 26px rgba(158, 109, 39, 0.13);
@@ -76,7 +86,7 @@ body.dark {
   --card2: #2a2e60;
   --ink: #f2efff;
   --ink2: #bcb9e2;
-  --ink3: #8e8bbe;
+  --ink3: #a4a1cf;
   --line: rgba(170, 170, 255, 0.16);
   --marigold: #ffb44d;
   --marigold-deep: #a96a02;
@@ -93,6 +103,13 @@ body.dark {
   --good-soft: rgba(76, 201, 126, 0.15);
   --redo: #ff8563;
   --redo-soft: rgba(255, 123, 87, 0.15);
+  --on-redo: #2a0a02;
+  /* Light counterparts for tinted pill text/icons on the dark tints. */
+  --warn-strong: #ffcf8a;
+  --good-strong: #74dda0;
+  --redo-strong: #ffab94;
+  --info-strong: #57d8c8;
+  --focus-ring: #ffb44d;
   --focus: #a78bff;
   --scrim: rgba(4, 5, 22, 0.68);
   --shadow: 0 12px 28px rgba(0, 0, 0, 0.42);

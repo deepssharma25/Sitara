@@ -228,7 +228,7 @@ export function DoneFlow({ task, kidName, onCancel, onComplete }: DoneFlowProps)
             <div style={{ color: "var(--ink2)", fontWeight: 700, fontSize: 14.5, marginTop: 4 }}>
               {t("done.fullStarLands")}
             </div>
-            <div style={{ marginTop: 10, background: "var(--marigold-soft)", borderRadius: 14, padding: "8px 12px", fontWeight: 800, fontSize: 13, color: "var(--marigold-deep)" }}>
+            <div style={{ marginTop: 10, background: "var(--marigold-soft)", borderRadius: 14, padding: "8px 12px", fontWeight: 800, fontSize: 13, color: "var(--warn-strong)" }}>
               {cheer}
             </div>
             <ChunkyButton onClick={finish} disabled={saving} style={{ marginTop: 14, width: "100%", borderRadius: 999, padding: 14, minHeight: 56, fontSize: 21, opacity: saving ? 0.7 : 1 }}>

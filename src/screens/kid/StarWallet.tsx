@@ -135,7 +135,7 @@ export function StarWallet({ onGoShop }: { onGoShop: () => void }) {
             {t("wallet.earnedEver", { n: activeKid.lifetime })}
           </span>
           {awaitingCount > 0 && (
-            <span className="anim-pulse" style={{ background: "var(--marigold-soft)", borderRadius: 999, padding: "6px 13px", fontWeight: 800, fontSize: 13, color: "var(--marigold-deep)" }}>
+            <span className="anim-pulse" style={{ background: "var(--marigold-soft)", borderRadius: 999, padding: "6px 13px", fontWeight: 800, fontSize: 13, color: "var(--warn-strong)" }}>
               {t("wallet.onTheWay", { n: pendingHalfText })}
             </span>
           )}
@@ -196,14 +196,14 @@ export function StarWallet({ onGoShop }: { onGoShop: () => void }) {
                 <Icon name={cp.icon} size={46} />
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div style={{ fontFamily: "'Baloo 2', cursive", fontWeight: 800, fontSize: 16, lineHeight: 1.15 }}>{cp.title}</div>
-                  <div style={{ fontFamily: "'Baloo 2', cursive", fontWeight: 700, fontSize: 12, letterSpacing: 2.5, color: "var(--marigold-deep)" }}>{cp.code}</div>
+                  <div style={{ fontFamily: "'Baloo 2', cursive", fontWeight: 700, fontSize: 12, letterSpacing: 2.5, color: "var(--warn-strong)" }}>{cp.code}</div>
                 </div>
                 {cp.status === "pending" ? (
                   <span className="anim-pulse" style={{ flexShrink: 0, background: "var(--card)", borderRadius: 999, padding: "5px 11px", fontWeight: 800, fontSize: 12, color: "var(--ink2)" }}>
                     {t("wallet.waiting")}
                   </span>
                 ) : (
-                  <span style={{ flexShrink: 0, background: "var(--good-soft)", borderRadius: 999, padding: "5px 11px", fontWeight: 800, fontSize: 12, color: "var(--good)" }}>
+                  <span style={{ flexShrink: 0, background: "var(--good-soft)", borderRadius: 999, padding: "5px 11px", fontWeight: 800, fontSize: 12, color: "var(--good-strong)" }}>
                     {t("wallet.approved")}
                   </span>
                 )}
@@ -231,7 +231,7 @@ export function StarWallet({ onGoShop }: { onGoShop: () => void }) {
                     <div style={{ fontWeight: 800, fontSize: 14.5, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", color: "var(--ink)" }}>{row.label}</div>
                     <div style={{ fontWeight: 700, fontSize: 11.5, color: "var(--ink3)" }}>{dayLabel(row.at)}</div>
                   </div>
-                  <span style={{ flexShrink: 0, display: "inline-flex", alignItems: "center", gap: 4, borderRadius: 999, padding: "4px 11px", fontFamily: "'Baloo 2', cursive", fontWeight: 800, fontSize: 15, background: earned ? "var(--good-soft)" : "var(--card2)", color: earned ? "var(--good)" : "var(--ink2)" }}>
+                  <span style={{ flexShrink: 0, display: "inline-flex", alignItems: "center", gap: 4, borderRadius: 999, padding: "4px 11px", fontFamily: "'Baloo 2', cursive", fontWeight: 800, fontSize: 15, background: earned ? "var(--good-soft)" : "var(--card2)", color: earned ? "var(--good-strong)" : "var(--ink2)" }}>
                     {earned ? "+" : "−"}{row.amount} <Star size={14} />
                   </span>
                 </div>

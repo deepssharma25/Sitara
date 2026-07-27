@@ -24,8 +24,8 @@ export function AppTopBar() {
   const iconBtn: React.CSSProperties = {
     border: "none",
     cursor: "pointer",
-    minWidth: 36,
-    height: 36,
+    minWidth: 44,
+    height: 44,
     padding: "0 10px",
     borderRadius: 999,
     background: "transparent",
@@ -38,7 +38,7 @@ export function AppTopBar() {
   };
 
   return (
-    <div style={{ position: "sticky", top: 0, zIndex: 60, display: "flex", alignItems: "center", gap: 6, padding: "9px 12px", background: "color-mix(in srgb, var(--bg) 84%, transparent)", backdropFilter: "blur(10px)", borderBottom: "1px solid var(--line)", minWidth: 0 }}>
+    <header style={{ position: "sticky", top: 0, zIndex: 60, display: "flex", alignItems: "center", gap: 6, padding: "9px 12px", background: "color-mix(in srgb, var(--bg) 84%, transparent)", backdropFilter: "blur(10px)", borderBottom: "1px solid var(--line)", minWidth: 0 }}>
       <div style={{ display: "flex", alignItems: "center", gap: 8, flexShrink: 0 }}>
         <div style={{ width: 32, height: 32, borderRadius: 11, background: "var(--marigold)", display: "grid", placeItems: "center", color: "var(--on-marigold)", boxShadow: "0 2px 0 var(--marigold-deep)", flexShrink: 0 }}>
           <Glyph name="star" size={19} />
@@ -50,15 +50,16 @@ export function AppTopBar() {
         </div>
       </div>
 
-      {/* DEMO role switcher */}
-      <div style={{ display: "flex", gap: 4, marginLeft: 4, background: "var(--card2)", borderRadius: 999, padding: 3, flexShrink: 0 }}>
+      {/* DEMO role switcher — a single-select segmented control */}
+      <div role="group" aria-label="View as" style={{ display: "flex", gap: 4, marginLeft: 4, background: "var(--card2)", borderRadius: 999, padding: 3, flexShrink: 0 }}>
         {ROLES.map((r) => {
           const active = role === r.role;
           return (
             <button
               key={r.role}
               onClick={() => setRole(r.role)}
-              style={{ border: "none", cursor: "pointer", borderRadius: 999, padding: "6px 11px", fontFamily: "'Baloo 2', cursive", fontWeight: 800, fontSize: 13, background: active ? "var(--marigold)" : "transparent", color: active ? "var(--on-marigold)" : "var(--ink3)", boxShadow: active ? "0 2px 0 var(--marigold-deep)" : "none" }}
+              aria-pressed={active}
+              style={{ border: "none", cursor: "pointer", borderRadius: 999, padding: "8px 13px", minHeight: 38, fontFamily: "'Baloo 2', cursive", fontWeight: 800, fontSize: 13, background: active ? "var(--marigold)" : "transparent", color: active ? "var(--on-marigold)" : "var(--ink3)", boxShadow: active ? "0 2px 0 var(--marigold-deep)" : "none" }}
             >
               {r.label}
             </button>
@@ -70,18 +71,18 @@ export function AppTopBar() {
       {role === "kid" && <KidSwitcher />}
 
       <div style={{ flex: 1, minWidth: 0 }} />
-      <LanguagePicker buttonStyle={{ ...iconBtn, minWidth: 36, width: 36, padding: 0, flexShrink: 0 }} />
-      <button onClick={toggleTheme} style={{ ...iconBtn, minWidth: 36, width: 36, padding: 0, flexShrink: 0 }} aria-label="Toggle dark mode">
+      <LanguagePicker buttonStyle={{ ...iconBtn, minWidth: 44, width: 44, padding: 0, flexShrink: 0 }} />
+      <button onClick={toggleTheme} style={{ ...iconBtn, minWidth: 44, width: 44, padding: 0, flexShrink: 0 }} aria-label="Toggle dark mode">
         <Glyph name={isDark ? "sun" : "moon"} size={19} />
       </button>
-      <button onClick={signOut} style={{ ...iconBtn, minWidth: 36, width: 36, padding: 0, flexShrink: 0 }} aria-label="Sign out">
+      <button onClick={signOut} style={{ ...iconBtn, minWidth: 44, width: 44, padding: 0, flexShrink: 0 }} aria-label="Sign out">
         <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           <path d="M15 4 H7 a2 2 0 0 0 -2 2 v12 a2 2 0 0 0 2 2 h8" />
           <path d="M17 8 l4 4 l-4 4" />
           <path d="M9 12 H21" />
         </svg>
       </button>
-    </div>
+    </header>
   );
 }
 
@@ -123,7 +124,7 @@ function LanguagePicker({ buttonStyle }: { buttonStyle: React.CSSProperties }) {
         <div
           role="menu"
           className="anim-fadeup"
-          style={{ position: "absolute", top: 44, right: 0, zIndex: 70, minWidth: 150, background: "var(--card)", border: "2px solid var(--line)", borderRadius: 16, padding: 6, boxShadow: "var(--shadow)" }}
+          style={{ position: "absolute", top: 50, right: 0, zIndex: 70, minWidth: 150, background: "var(--card)", border: "2px solid var(--line)", borderRadius: 16, padding: 6, boxShadow: "var(--shadow)" }}
         >
           {LANGUAGES.map((l) => {
             const active = l.code === lang;

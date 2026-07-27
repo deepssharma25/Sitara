@@ -260,7 +260,7 @@ export function AuthScreen() {
             />
             {isDemoAuth && (
               <div style={{ display: "flex", justifyContent: "center", marginTop: 12 }}>
-                <span style={{ display: "inline-flex", alignItems: "center", gap: 6, background: "var(--marigold-soft)", borderRadius: 999, padding: "6px 14px", fontWeight: 800, fontSize: 12.5, color: "var(--marigold-deep)" }}>
+                <span style={{ display: "inline-flex", alignItems: "center", gap: 6, background: "var(--marigold-soft)", borderRadius: 999, padding: "6px 14px", fontWeight: 800, fontSize: 12.5, color: "var(--warn-strong)" }}>
                   ✦ Psst — the demo code is {DEMO_CODE}
                 </span>
               </div>
@@ -312,7 +312,7 @@ function ErrorNote({ message, center }: { message: string; center?: boolean }) {
         justifyContent: center ? "center" : "flex-start",
         gap: 7,
         marginTop: 10,
-        color: "var(--redo)",
+        color: "var(--redo-strong)",
         fontWeight: 800,
         fontSize: 13.5,
         lineHeight: 1.35,

@@ -70,7 +70,7 @@ function ErrorState({ message }: { message: string }) {
       <div style={{ display: "inline-block" }}>
         <Tara mood="wait" size={110} />
       </div>
-      <div style={{ marginTop: 12, fontFamily: "'Baloo 2', cursive", fontWeight: 800, fontSize: 20, color: "var(--redo)" }}>
+      <div style={{ marginTop: 12, fontFamily: "'Baloo 2', cursive", fontWeight: 800, fontSize: 20, color: "var(--redo-strong)" }}>
         {message}
       </div>
     </div>

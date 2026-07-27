@@ -6,7 +6,7 @@ import { useToast } from "@/app/ToastProvider";
 import { CUSTOM_ICONS } from "@/domain/library";
 import { LIMIT_PRESETS, limitPresetId, type Redemption, type Reward } from "@/domain/types";
 import type { IconName } from "@/icons";
-import { Icon } from "@/icons";
+import { Icon, Glyph } from "@/icons";
 import { Star, useLoc } from "@/components/ui";
 import { useT, type StringKey } from "@/i18n";
 
@@ -70,7 +70,7 @@ export function RewardsManager() {
                   <div style={{ fontFamily: "'Baloo 2', cursive", fontWeight: 800, fontSize: 15.5, lineHeight: 1.15 }}>
                     {kid?.name}: {reward ? L(reward.title) : ""}
                   </div>
-                  <div style={{ fontFamily: "'Baloo 2', cursive", fontWeight: 700, fontSize: 12, letterSpacing: 2, color: "var(--marigold-deep)" }}>{r.code}</div>
+                  <div style={{ fontFamily: "'Baloo 2', cursive", fontWeight: 700, fontSize: 12, letterSpacing: 2, color: "var(--warn-strong)" }}>{r.code}</div>
                 </div>
                 <div style={{ display: "flex", flexDirection: "column", gap: 6, flexShrink: 0 }}>
                   <button onClick={() => approve(r.id)} className="chunky" style={{ cursor: "pointer", border: "none", borderRadius: 12, padding: "8px 12px", minHeight: 40, background: "var(--marigold)", color: "var(--on-marigold)", fontFamily: "'Baloo 2', cursive", fontWeight: 800, fontSize: 13.5, ["--btn-deep" as string]: "var(--marigold-deep)", boxShadow: "0 3px 0 var(--marigold-deep)" }}>{t("p.approve")}</button>
@@ -165,8 +165,9 @@ function LimitPicker({ reward, onPick }: { reward: Reward; onPick: (limit?: Rewa
               key={p.id}
               onClick={() => onPick(p.limit)}
               aria-pressed={on}
-              style={{ cursor: "pointer", borderRadius: 999, padding: "5px 10px", fontWeight: 800, fontSize: 11.5, background: on ? "var(--teal)" : "var(--card2)", color: on ? "var(--on-teal)" : "var(--ink2)", border: `2px solid ${on ? "var(--teal)" : "var(--line)"}` }}
+              style={{ display: "inline-flex", alignItems: "center", gap: 4, cursor: "pointer", borderRadius: 999, padding: "5px 10px", fontWeight: 800, fontSize: 11.5, background: on ? "var(--teal)" : "var(--card2)", color: on ? "var(--on-teal)" : "var(--ink2)", border: `2px solid ${on ? "var(--teal)" : "var(--line)"}` }}
             >
+              {on && <Glyph name="check" size={12} />}
               {t(LIMIT_LABEL[p.id])}
             </button>
           );
@@ -198,7 +199,7 @@ function SendBackDialog({
         <div style={{ fontFamily: "'Baloo 2', cursive", fontWeight: 800, fontSize: 21, textAlign: "center" }}>
           {t("p.rewards.sendBackTitle")}
         </div>
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 6, marginTop: 10, fontFamily: "'Baloo 2', cursive", fontWeight: 800, fontSize: 24, color: "var(--marigold-deep)" }}>
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 6, marginTop: 10, fontFamily: "'Baloo 2', cursive", fontWeight: 800, fontSize: 24, color: "var(--warn-strong)" }}>
           <Star size={22} /> +{price}
         </div>
         <p style={{ fontWeight: 700, fontSize: 13.5, color: "var(--ink2)", textAlign: "center", margin: "10px 0 0", lineHeight: 1.4 }}>
@@ -234,7 +235,7 @@ function Stepper({ value, onChange }: { value: number; onChange: (v: number) => 
 }
 
 function SectionTitle({ children }: { children: React.ReactNode }) {
-  return <div style={{ margin: "20px 0 10px", fontFamily: "'Baloo 2', cursive", fontWeight: 800, fontSize: 18, display: "flex", alignItems: "center", gap: 8 }}>{children}</div>;
+  return <h2 style={{ margin: "20px 0 10px", fontFamily: "'Baloo 2', cursive", fontWeight: 800, fontSize: 18, display: "flex", alignItems: "center", gap: 8 }}>{children}</h2>;
 }
 function Count({ n }: { n: number }) {
   return <span style={{ minWidth: 22, height: 22, padding: "0 6px", borderRadius: 999, background: "var(--marigold)", color: "var(--on-marigold)", fontSize: 12.5, fontWeight: 800, display: "grid", placeItems: "center" }}>{n}</span>;

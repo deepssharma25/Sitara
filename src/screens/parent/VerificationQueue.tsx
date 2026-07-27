@@ -313,11 +313,11 @@ function QueueCard({
         )}
       </div>
 
-      <div style={{ fontFamily: "'Baloo 2', cursive", fontWeight: 800, fontSize: 18, lineHeight: 1.15 }}>{L(task.title)}</div>
+      <h2 style={{ margin: 0, fontFamily: "'Baloo 2', cursive", fontWeight: 800, fontSize: 18, lineHeight: 1.15 }}>{L(task.title)}</h2>
 
       {/* optional one-tap praise — never blocks the fast approve path */}
       <div>
-        <div style={{ fontWeight: 800, fontSize: 11, letterSpacing: 0.6, textTransform: "uppercase", color: "var(--ink3)" }}>{t("p.verify.praiseLabel")}</div>
+        <label htmlFor={`praise-${task.id}`} style={{ display: "block", fontWeight: 800, fontSize: 11, letterSpacing: 0.6, textTransform: "uppercase", color: "var(--ink3)" }}>{t("p.verify.praiseLabel")}</label>
         <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginTop: 6 }}>
           {PRAISE_NOTES.map((p, i) => {
             const on = praise === i;
@@ -335,11 +335,11 @@ function QueueCard({
         </div>
         {/* …or say it in your own words */}
         <input
+          id={`praise-${task.id}`}
           value={text}
           onChange={(e) => onText(e.target.value)}
           placeholder={t("p.verify.praisePlaceholder")}
           maxLength={120}
-          aria-label={t("p.verify.praisePlaceholder")}
           style={{ marginTop: 8, width: "100%", minHeight: 42, boxSizing: "border-box", borderRadius: 12, padding: "8px 12px", background: "var(--card2)", color: "var(--ink)", border: `2px solid ${text.trim() ? "var(--marigold)" : "var(--line)"}`, fontFamily: "Nunito, system-ui, sans-serif", fontWeight: 700, fontSize: 13.5 }}
         />
       </div>
@@ -413,7 +413,7 @@ function ApproveCelebration({ celebration, onClose }: { celebration: Celebration
           {many ? t("p.verify.batchStars", { n: celebration.stars }) : t("p.verify.fullStar")}
         </div>
         {celebration.unlockedThemes.map((theme, i) => (
-          <div key={i} style={{ marginTop: 12, background: "var(--marigold-soft)", borderRadius: 16, padding: "10px 14px", fontFamily: "'Baloo 2', cursive", fontWeight: 800, fontSize: 15.5, color: "var(--marigold-deep)" }}>
+          <div key={i} style={{ marginTop: 12, background: "var(--marigold-soft)", borderRadius: 16, padding: "10px 14px", fontFamily: "'Baloo 2', cursive", fontWeight: 800, fontSize: 15.5, color: "var(--warn-strong)" }}>
             {t("p.verify.gardenGrew", { name: celebration.names[i] ?? celebration.names[0], theme: L(theme.name) })}
           </div>
         ))}

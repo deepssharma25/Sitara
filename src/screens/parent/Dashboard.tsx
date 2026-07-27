@@ -66,9 +66,9 @@ function scheduleLabel(task: Task, t: TFn, lang: string): string {
 
 const STATE_CHIP: Record<TaskState, { key: StringKey; bg: string; color: string }> = {
   pending: { key: "p.state.pending", bg: "var(--card2)", color: "var(--ink2)" },
-  awaiting: { key: "p.state.awaiting", bg: "var(--marigold-soft)", color: "var(--marigold-deep)" },
-  verified: { key: "p.state.verified", bg: "var(--good-soft)", color: "var(--good)" },
-  redo: { key: "p.state.redo", bg: "var(--redo-soft)", color: "var(--redo)" },
+  awaiting: { key: "p.state.awaiting", bg: "var(--marigold-soft)", color: "var(--warn-strong)" },
+  verified: { key: "p.state.verified", bg: "var(--good-soft)", color: "var(--good-strong)" },
+  redo: { key: "p.state.redo", bg: "var(--redo-soft)", color: "var(--redo-strong)" },
 };
 
 export function Dashboard({
@@ -98,7 +98,7 @@ export function Dashboard({
           button. Neutral card colour (not alarm-red), one explicit CTA. */}
       {showAttention && (
         <div style={{ marginTop: 14, display: "flex", alignItems: "center", gap: 12, background: "var(--card)", border: "2px solid var(--line)", borderRadius: 22, padding: 14, boxShadow: "var(--shadow-sm)" }}>
-          <span style={{ width: 46, height: 46, borderRadius: 14, background: "var(--marigold-soft)", color: "var(--marigold-deep)", display: "grid", placeItems: "center", flexShrink: 0 }}>
+          <span style={{ width: 46, height: 46, borderRadius: 14, background: "var(--marigold-soft)", color: "var(--warn-strong)", display: "grid", placeItems: "center", flexShrink: 0 }}>
             <Glyph name="check" size={24} />
           </span>
           <div style={{ flex: 1, minWidth: 0 }}>
@@ -120,16 +120,16 @@ export function Dashboard({
           recurring set — so the list isn't mistaken for "the whole week". */}
       {kids.length > 0 && (
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, marginTop: 18, marginBottom: 2 }}>
-          <span style={{ fontSize: 12, fontWeight: 800, letterSpacing: 1, textTransform: "uppercase", color: "var(--ink3)" }}>
+          <h2 style={{ margin: 0, fontSize: 12, fontWeight: 800, letterSpacing: 1, textTransform: "uppercase", color: "var(--ink3)" }}>
             {view === "today" ? t("p.dash.choresToday") : t("p.dash.choresWeek")}
-          </span>
+          </h2>
           <div style={{ display: "flex", gap: 3, background: "var(--card2)", borderRadius: 999, padding: 3 }}>
             {(["today", "week"] as const).map((v) => (
               <button
                 key={v}
                 onClick={() => setView(v)}
                 aria-pressed={view === v}
-                style={{ cursor: "pointer", border: "none", borderRadius: 999, padding: "5px 12px", fontFamily: "'Baloo 2', cursive", fontWeight: 800, fontSize: 12.5, background: view === v ? "var(--marigold)" : "transparent", color: view === v ? "var(--on-marigold)" : "var(--ink3)" }}
+                style={{ cursor: "pointer", border: "none", borderRadius: 999, padding: "8px 14px", minHeight: 38, fontFamily: "'Baloo 2', cursive", fontWeight: 800, fontSize: 12.5, background: view === v ? "var(--marigold)" : "transparent", color: view === v ? "var(--on-marigold)" : "var(--ink3)" }}
               >
                 {v === "today" ? t("p.dash.viewToday") : t("p.dash.viewWeek")}
               </button>
@@ -224,21 +224,28 @@ function BonusDialog({ kid, onCancel, onGrant }: { kid: Kid; onCancel: () => voi
 
 /** A 7-day Mon..Sun dot strip; day letters localized via the app language. */
 function WeekStrip({ strip, lang }: { strip: boolean[]; lang: string }) {
+  const t = useT();
   const days = last7Days();
   return (
     <div style={{ display: "flex", gap: 6, marginTop: 12 }}>
       {strip.map((active, i) => {
         const letter = days[i].toLocaleDateString(lang, { weekday: "narrow" });
         const isToday = i === strip.length - 1;
+        const fullDay = days[i].toLocaleDateString(lang, { weekday: "long", day: "numeric", month: "short" });
+        const label = t(active ? "p.a11y.dayDone" : "p.a11y.dayNotDone", { day: fullDay });
         return (
           <div key={i} style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", gap: 4 }}>
+            {/* Display-only completion cell — the state is conveyed by an
+                accessible name, not colour alone; the tick is decorative. */}
             <div
-              title={days[i].toLocaleDateString(lang, { weekday: "long", day: "numeric", month: "short" })}
+              role="img"
+              aria-label={label}
+              title={fullDay}
               style={{ width: "100%", maxWidth: 26, aspectRatio: "1", borderRadius: 8, background: active ? "var(--good)" : "var(--card2)", border: isToday ? "2px solid var(--marigold)" : "2px solid transparent", display: "grid", placeItems: "center" }}
             >
               {active && <Glyph name="check" size={13} />}
             </div>
-            <span style={{ fontSize: 9.5, fontWeight: 800, color: "var(--ink3)" }}>{letter}</span>
+            <span aria-hidden="true" style={{ fontSize: 9.5, fontWeight: 800, color: "var(--ink3)" }}>{letter}</span>
           </div>
         );
       })}
@@ -264,7 +271,7 @@ function ChildCard({ kid, activity, view, canAssign, canBonus, onAssign, onBonus
           <Icon name={kid.avatar} size={36} />
         </div>
         <div style={{ flex: 1, minWidth: 0 }}>
-          <div style={{ fontFamily: "'Baloo 2', cursive", fontWeight: 800, fontSize: 19 }}>{kid.name}</div>
+          <h3 style={{ margin: 0, fontFamily: "'Baloo 2', cursive", fontWeight: 800, fontSize: 19 }}>{kid.name}</h3>
           <div style={{ display: "flex", gap: 10, marginTop: 2, flexWrap: "wrap" }}>
             <span style={{ display: "inline-flex", alignItems: "center", gap: 4, fontWeight: 800, fontSize: 12.5, color: "var(--ink2)" }}>
               <Star size={13} /> {kid.stars}
@@ -273,7 +280,7 @@ function ChildCard({ kid, activity, view, canAssign, canBonus, onAssign, onBonus
               <Glyph name="flame" size={13} /> {t("p.dash.dayValue", { n: kid.streak })}
             </span>
             {/* clear per-child weekly stat — no vague bar needed */}
-            <span style={{ display: "inline-flex", alignItems: "center", gap: 4, fontWeight: 800, fontSize: 12.5, color: "var(--good)" }}>
+            <span style={{ display: "inline-flex", alignItems: "center", gap: 4, fontWeight: 800, fontSize: 12.5, color: "var(--good-strong)" }}>
               <Glyph name="check" size={13} /> {weekN} {t("p.dash.thisWeek")}
             </span>
           </div>

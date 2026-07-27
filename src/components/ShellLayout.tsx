@@ -5,6 +5,7 @@
 import type { ReactNode } from "react";
 import { AppTopBar } from "./AppTopBar";
 import { Glyph, type GlyphName } from "@/icons";
+import { useT } from "@/i18n";
 
 export interface NavItem {
   id: string;
@@ -25,8 +26,10 @@ interface ShellLayoutProps {
 }
 
 export function ShellLayout({ items, activeId, onSelect, navAriaLabel, children }: ShellLayoutProps) {
+  const t = useT();
   return (
     <>
+      <a href="#main" className="skip-link">{t("a11y.skipToContent")}</a>
       <AppTopBar />
       <div className="shell-grid">
         <aside className="shell-sidebar" aria-label={navAriaLabel} style={{ flexDirection: "column", gap: 4, padding: "16px 12px" }}>
@@ -64,7 +67,7 @@ export function ShellLayout({ items, activeId, onSelect, navAriaLabel, children 
           })}
         </aside>
 
-        <main className="shell-main">{children}</main>
+        <main id="main" tabIndex={-1} className="shell-main">{children}</main>
       </div>
 
       {/* Mobile floating bottom nav. Items flex-shrink so 4–6 tabs fit any
@@ -87,7 +90,7 @@ export function ShellLayout({ items, activeId, onSelect, navAriaLabel, children 
               <Glyph name={n.glyph} size={21} />
               <span style={{ fontFamily: "'Baloo 2', cursive", fontWeight: 700, fontSize: 10, lineHeight: 1, maxWidth: "100%", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{n.label}</span>
               {n.badge ? (
-                <span style={{ position: "absolute", top: 2, right: 6, minWidth: 15, height: 15, padding: "0 3px", borderRadius: 999, background: "var(--redo)", color: "#fff", fontSize: 9.5, fontWeight: 800, display: "grid", placeItems: "center" }}>
+                <span style={{ position: "absolute", top: 2, right: 6, minWidth: 15, height: 15, padding: "0 3px", borderRadius: 999, background: "var(--redo)", color: "var(--on-redo)", fontSize: 9.5, fontWeight: 800, display: "grid", placeItems: "center" }}>
                   {n.badge}
                 </span>
               ) : null}

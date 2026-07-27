@@ -39,7 +39,11 @@
       "Bash(curl -s -o /dev/null -w \"%{http_code}\" http://localhost:5173/)",
       "Bash(curl -s -o /dev/null -w \"server:%{http_code}\\\\n\" http://localhost:5173/)",
       "Bash(echo \"EXIT: $?\")",
-      "Bash(curl -s -o /dev/null -w \"%{http_code}\" http://localhost:5174/)"
+      "Bash(curl -s -o /dev/null -w \"%{http_code}\" http://localhost:5174/)",
+      "Bash(sed -n '/function Section\\(/,/^}/p;/function SubHead/,/^}/p' src/screens/parent/AssignChore.tsx)",
+      "Bash(sed -n '/function SectionTitle/,/^}/p' src/screens/parent/RewardsManager.tsx)",
+      "Bash(curl -s -o /dev/null -w \"%{http_code}\\\\n\" http://localhost:5173/)",
+      "Bash(echo \"TSC: $?\")"
     ]
   }
 }

@@ -9,7 +9,7 @@ import { TASK_LIBRARY, CUSTOM_ICONS, fitsAge, type LibraryTask } from "@/domain/
 import { DAY_PRESETS, scheduleDays, type Frequency, type Localized } from "@/domain/types";
 import { last7Days } from "@/domain/insights";
 import type { IconName } from "@/icons";
-import { Icon } from "@/icons";
+import { Icon, Glyph } from "@/icons";
 import { Star, useLoc } from "@/components/ui";
 import { useT, type StringKey } from "@/i18n";
 
@@ -162,21 +162,31 @@ export function AssignChore({ presetKidId, onDone }: { presetKidId?: string; onD
       {step === 1 && (
         <Section title={t("p.assign.who")}>
           <div style={{ display: "grid", gridTemplateColumns: "var(--grid2)", gap: 12 }}>
-            {kids.map((k) => (
-              <button
-                key={k.id}
-                onClick={() => {
-                  setKidId(k.id);
-                  setStep(2);
-                }}
-                style={{ display: "flex", alignItems: "center", gap: 12, cursor: "pointer", background: "var(--card)", border: `2px solid ${k.id === kidId ? "var(--marigold)" : "var(--line)"}`, borderRadius: 20, padding: 14, textAlign: "left" }}
-              >
-                <span style={{ width: 46, height: 46, borderRadius: "50%", background: "var(--card2)", display: "grid", placeItems: "center" }}>
-                  <Icon name={k.avatar} size={36} />
-                </span>
-                <span style={{ fontFamily: "'Baloo 2', cursive", fontWeight: 800, fontSize: 18 }}>{k.name}</span>
-              </button>
-            ))}
+            {kids.map((k) => {
+              const on = k.id === kidId;
+              return (
+                <button
+                  key={k.id}
+                  onClick={() => {
+                    setKidId(k.id);
+                    setStep(2);
+                  }}
+                  aria-pressed={on}
+                  style={{ display: "flex", alignItems: "center", gap: 12, cursor: "pointer", background: "var(--card)", border: `2px solid ${on ? "var(--marigold)" : "var(--line)"}`, borderRadius: 20, padding: 14, textAlign: "left" }}
+                >
+                  <span style={{ width: 46, height: 46, borderRadius: "50%", background: "var(--card2)", display: "grid", placeItems: "center" }}>
+                    <Icon name={k.avatar} size={36} />
+                  </span>
+                  <span style={{ flex: 1, fontFamily: "'Baloo 2', cursive", fontWeight: 800, fontSize: 18 }}>{k.name}</span>
+                  {/* Non-colour selected cue (WCAG 1.4.1) */}
+                  {on && (
+                    <span style={{ flexShrink: 0, width: 24, height: 24, borderRadius: "50%", background: "var(--marigold)", color: "var(--on-marigold)", display: "grid", placeItems: "center" }}>
+                      <Glyph name="check" size={15} />
+                    </span>
+                  )}
+                </button>
+              );
+            })}
           </div>
         </Section>
       )}
@@ -307,7 +317,7 @@ export function AssignChore({ presetKidId, onDone }: { presetKidId?: string; onD
                 })}
               </div>
               {!daysValid && (
-                <div style={{ marginTop: 6, fontWeight: 800, fontSize: 12, color: "var(--redo)" }}>{t("p.assign.noneSelected")}</div>
+                <div style={{ marginTop: 6, fontWeight: 800, fontSize: 12, color: "var(--redo-strong)" }}>{t("p.assign.noneSelected")}</div>
               )}
 
               {/* A run of dates, so a routine can be term-time only */}
@@ -381,9 +391,9 @@ export function AssignChore({ presetKidId, onDone }: { presetKidId?: string; onD
 
 function SubHead({ children }: { children: React.ReactNode }) {
   return (
-    <div style={{ fontSize: 11.5, fontWeight: 800, letterSpacing: 0.8, textTransform: "uppercase", color: "var(--ink3)", margin: "14px 0 8px" }}>
+    <h3 style={{ fontSize: 11.5, fontWeight: 800, letterSpacing: 0.8, textTransform: "uppercase", color: "var(--ink3)", margin: "14px 0 8px" }}>
       {children}
-    </div>
+    </h3>
   );
 }
 
@@ -412,17 +422,27 @@ function PresetCard({ icon, label: text, stars, onClick }: { icon: IconName; lab
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div className="anim-fadeup" style={{ marginTop: 16 }}>
-      <div style={{ fontFamily: "'Baloo 2', cursive", fontWeight: 800, fontSize: 18, marginBottom: 12 }}>{title}</div>
+      <h2 style={{ fontFamily: "'Baloo 2', cursive", fontWeight: 800, fontSize: 18, margin: "0 0 12px" }}>{title}</h2>
       {children}
     </div>
   );
 }
 
 function StepDots({ step }: { step: number }) {
+  const t = useT();
+  const label = t("p.assign.stepOf", { n: step, total: 3 });
   return (
-    <div style={{ display: "flex", gap: 6, marginTop: 12 }}>
+    <div
+      role="progressbar"
+      aria-valuemin={1}
+      aria-valuemax={3}
+      aria-valuenow={step}
+      aria-valuetext={label}
+      aria-label={label}
+      style={{ display: "flex", gap: 6, marginTop: 12 }}
+    >
       {[1, 2, 3].map((n) => (
-        <div key={n} style={{ height: 6, flex: 1, borderRadius: 999, background: n <= step ? "var(--marigold)" : "var(--card2)" }} />
+        <div key={n} aria-hidden="true" style={{ height: 6, flex: 1, borderRadius: 999, background: n <= step ? "var(--marigold)" : "var(--card2)" }} />
       ))}
     </div>
   );
