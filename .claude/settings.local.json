@@ -43,7 +43,9 @@
       "Bash(sed -n '/function Section\\(/,/^}/p;/function SubHead/,/^}/p' src/screens/parent/AssignChore.tsx)",
       "Bash(sed -n '/function SectionTitle/,/^}/p' src/screens/parent/RewardsManager.tsx)",
       "Bash(curl -s -o /dev/null -w \"%{http_code}\\\\n\" http://localhost:5173/)",
-      "Bash(echo \"TSC: $?\")"
+      "Bash(echo \"TSC: $?\")",
+      "Bash(grep -iE \"dist/|dist.zip|\\\\.env$|\\\\.env\\\\.\")",
+      "WebFetch(domain:www.ux-india.org)"
     ]
   }
 }

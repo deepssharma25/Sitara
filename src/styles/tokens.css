@@ -65,7 +65,8 @@ body {
     --bnav: none;
     --sbar: flex;
     --pad: 24px;
-    --grid2: 1fr 1fr;
+    /* --grid2 stays single-column here: the 232px sidebar + two cards don't
+       fit until ~1024px, so it promotes to two columns at that breakpoint. */
     --grid3: 1fr 1fr;
     --shell: 232px 1fr;
   }
@@ -75,6 +76,7 @@ body {
   :root,
   body {
     --pad: 32px;
+    --grid2: 1fr 1fr;
     --grid3: 1fr 1fr 1fr;
   }
 }
