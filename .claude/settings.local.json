@@ -45,7 +45,19 @@
       "Bash(curl -s -o /dev/null -w \"%{http_code}\\\\n\" http://localhost:5173/)",
       "Bash(echo \"TSC: $?\")",
       "Bash(grep -iE \"dist/|dist.zip|\\\\.env$|\\\\.env\\\\.\")",
-      "WebFetch(domain:www.ux-india.org)"
+      "WebFetch(domain:www.ux-india.org)",
+      "Bash(node -e \"require\\('docx'\\); console.log\\('docx OK'\\)\")",
+      "Bash(SKILL=\"/Users/deeps/Library/Application Support/Claude/local-agent-mode-sessions/skills-plugin/1929ed04-c463-4b51-a89a-68fc08edd036/ba5d686f-1f45-43b7-a460-cf37aa4d3b63/skills/docx\"; ls \"$SKILL/node_modules\" 2>/dev/null | grep -c docx && echo \"found in skill\" || echo \"not in skill\"; node -e \"console.log\\(require.resolve\\('docx',{paths:['$SKILL']}\\)\\)\" 2>/dev/null || echo \"resolve failed\")",
+      "Bash(find \"/Users/deeps/Library/Application Support/Claude\" -maxdepth 12 -type d -name docx -path \"*node_modules*\" 2>/dev/null | head; echo \"=== broader search for docx package.json ===\"; find \"/Users/deeps/Library/Application Support/Claude\" -maxdepth 12 -type f -path \"*node_modules/docx/package.json\" 2>/dev/null | head)",
+      "Bash(pandoc --version)",
+      "Bash(python3 \"/Users/deeps/Library/Application Support/Claude/local-agent-mode-sessions/skills-plugin/1929ed04-c463-4b51-a89a-68fc08edd036/ba5d686f-1f45-43b7-a460-cf37aa4d3b63/skills/docx/scripts/office/soffice.py\" --headless --convert-to pdf Sitara-Video-Script.docx)",
+      "Bash(pdftoppm -jpeg -r 100 Sitara-Video-Script.pdf page)",
+      "Bash(ls /Applications/LibreOffice.app/Contents/MacOS/soffice 2>/dev/null && echo \"LO found\" || echo \"no LO\"; which soffice libreoffice qlmanage sips 2>/dev/null)",
+      "Bash(python3 \"/Users/deeps/Library/Application Support/Claude/local-agent-mode-sessions/skills-plugin/1929ed04-c463-4b51-a89a-68fc08edd036/ba5d686f-1f45-43b7-a460-cf37aa4d3b63/skills/docx/scripts/office/validate.py\" Sitara-Video-Script.docx)",
+      "Bash(rm -rf _chk)",
+      "Bash(unzip -q Sitara-Video-Script.docx -d _chk)",
+      "Bash(python3 -c \"import xml.dom.minidom as m; [m.parse\\('_chk/'+f\\) for f in ['word/document.xml','[Content_Types].xml','_rels/.rels','word/numbering.xml','word/styles.xml'] ]; print\\('all XML parses OK'\\)\")",
+      "Bash(python3 -c ' *)"
     ]
   }
 }
