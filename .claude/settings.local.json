@@ -82,7 +82,27 @@
       "Bash(rm -rf _chk2)",
       "Bash(unzip -q Sitara-Case-Study.docx -d _chk2)",
       "Bash(rm -rf _chk3)",
-      "Bash(unzip -q Sitara-Case-Study.docx -d _chk3)"
+      "Bash(unzip -q Sitara-Case-Study.docx -d _chk3)",
+      "Bash(node -e \"require.resolve\\('docx'\\); console.log\\('docx OK'\\)\")",
+      "Bash(node -e \"console.log\\('docx at', require.resolve\\('docx'\\)\\)\")",
+      "Bash(node build-prd.js)",
+      "Bash(unzip -q Sitara-PRD.docx -d _c)",
+      "Bash(node -e \"require\\('pptxgenjs'\\)\")",
+      "Bash(node /usr/local/lib/node_modules/npm/bin/npm-cli.js install pptxgenjs --no-save --no-audit --no-fund)",
+      "Bash(node build-deck.js)",
+      "Bash(python3 __TRACKED_VAR__/scripts/office/validate.py Sitara-Pitch-Deck.pptx)",
+      "Bash(python3 -m markitdown Sitara-Pitch-Deck.pptx)",
+      "Bash(rm -rf _d)",
+      "Bash(unzip -q Sitara-Pitch-Deck.pptx -d _d)",
+      "Bash(qlmanage -t -s 1600 -o ql Sitara-Pitch-Deck.pptx)",
+      "WebSearch",
+      "Bash(node -e ' *)",
+      "Bash(node insert2.js)",
+      "Bash(node insert3.js)",
+      "Bash(node -e \"require\\('docx'\\)\")",
+      "Bash(rm -rf _pchk)",
+      "Bash(unzip -q Sitara-PRD.docx -d _pchk)",
+      "Bash(node build-script-v2.js)"
     ]
   }
 }
