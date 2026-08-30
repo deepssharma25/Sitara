@@ -303,15 +303,3 @@ function ErrorNote({ message, center }: { message: string; center?: boolean }) {
     </div>
   );
 }
-
-function Divider({ label }: { label: string }) {
-  return (
-    <div style={{ display: "flex", alignItems: "center", gap: 10, margin: "16px 0 12px" }}>
-      <span style={{ flex: 1, height: 2, background: "var(--line)" }} />
-      <span style={{ fontWeight: 800, fontSize: 11.5, color: "var(--ink3)", letterSpacing: 1, textTransform: "uppercase" }}>
-        {label}
-      </span>
-      <span style={{ flex: 1, height: 2, background: "var(--line)" }} />
-    </div>
-  );
-}
