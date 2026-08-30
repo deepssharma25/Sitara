@@ -5,7 +5,7 @@
 import type { ActivityEvent, Adult, Kid, Redemption, Reward, Task } from "./types";
 import { last7Days } from "./insights";
 
-export const DEMO_EMAIL = "deeps@gmail.com";
+export const DEMO_EMAIL = "family@sitara.app";
 
 export const seedKids: Kid[] = [
   {

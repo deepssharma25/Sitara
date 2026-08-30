@@ -19,7 +19,7 @@ type Step = "email" | "code";
 export function AuthScreen() {
   const { sendCode, verifyCode } = useAuth();
   const [step, setStep] = useState<Step>("email");
-  const [email, setEmail] = useState("");
+  const [email, setEmail] = useState(isDemoAuth ? DEMO_EMAIL : "");
   const [code, setCode] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -161,32 +161,11 @@ export function AuthScreen() {
             </ChunkyButton>
 
             {isDemoAuth && (
-              <>
-                <Divider label="Trying the demo?" />
-                <button
-                  onClick={() => {
-                    setEmail(DEMO_EMAIL);
-                    setError(null);
-                  }}
-                  style={{
-                    cursor: "pointer",
-                    width: "100%",
-                    minHeight: 48,
-                    border: "2px dashed var(--teal)",
-                    borderRadius: 15,
-                    background: "var(--teal-soft)",
-                    color: "var(--teal-text)",
-                    fontFamily: "'Baloo 2', cursive",
-                    fontWeight: 800,
-                    fontSize: 14.5,
-                  }}
-                >
-                  Use the demo family's email ({DEMO_EMAIL})
-                </button>
-                <div style={{ marginTop: 10, textAlign: "center", fontWeight: 700, fontSize: 12, color: "var(--ink3)", lineHeight: 1.45 }}>
-                  No backend configured — the demo code is <strong>{DEMO_CODE}</strong>. No password, just a code.
+              <div style={{ marginTop: 14, textAlign: "center", background: "var(--teal-soft)", borderRadius: 15, padding: "12px 14px" }}>
+                <div style={{ fontWeight: 800, fontSize: 13.5, color: "var(--teal-text)", lineHeight: 1.45 }}>
+                  Tap <strong>Get code</strong>, then type <strong>{DEMO_CODE}</strong> to enter
                 </div>
-              </>
+              </div>
             )}
           </div>
         </div>
