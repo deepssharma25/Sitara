@@ -61,7 +61,7 @@ export function Settings() {
               <MemberRow avatar={a.avatar} name={a.name} role={t(("p.role." + a.role) as StringKey)} />
               <div style={{ display: "flex", flexWrap: "wrap", gap: 5, marginTop: 5, paddingLeft: 46 }}>
                 {PERMISSION_KEYS.filter((k) => permissionsFor(a.role)[k]).map((k) => (
-                  <span key={k} style={{ background: "var(--good-soft)", color: "var(--good)", borderRadius: 999, padding: "2px 9px", fontWeight: 800, fontSize: 10.5 }}>
+                  <span key={k} style={{ background: "var(--good-soft)", color: "var(--good-strong)", borderRadius: 999, padding: "2px 9px", fontWeight: 800, fontSize: 10.5 }}>
                     {t(("p.perm." + k) as StringKey)}
                   </span>
                 ))}
@@ -118,7 +118,7 @@ export function Settings() {
 
       <button
         onClick={signOut}
-        style={{ marginTop: 16, width: "100%", minHeight: 52, cursor: "pointer", border: "2px solid var(--line)", borderRadius: 16, background: "var(--card)", color: "var(--redo)", fontFamily: "'Baloo 2', cursive", fontWeight: 800, fontSize: 16 }}
+        style={{ marginTop: 16, width: "100%", minHeight: 52, cursor: "pointer", border: "2px solid var(--line)", borderRadius: 16, background: "var(--card)", color: "var(--redo-strong)", fontFamily: "'Baloo 2', cursive", fontWeight: 800, fontSize: 16 }}
       >
         {t("p.settings.logout")}
       </button>
@@ -162,7 +162,7 @@ function PinRow({ kidId, name, avatar, hasPin }: { kidId: string; name: string; 
         </div>
       ) : hasPin ? (
         <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-          <span style={{ fontWeight: 800, fontSize: 12.5, color: "var(--good)" }}>{t("p.settings.pinOn")}</span>
+          <span style={{ fontWeight: 800, fontSize: 12.5, color: "var(--good-strong)" }}>{t("p.settings.pinOn")}</span>
           <button onClick={() => setKidPin(kidId, "")} style={{ cursor: "pointer", border: "2px solid var(--line)", borderRadius: 12, background: "var(--card)", color: "var(--ink2)", padding: "6px 10px", fontFamily: "'Baloo 2', cursive", fontWeight: 800, fontSize: 12.5 }}>
             {t("p.settings.pinRemove")}
           </button>
@@ -210,7 +210,7 @@ function Segmented<T extends string>({ options, value, onChange }: { options: { 
 function Card({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div style={{ marginTop: 14, background: "var(--card)", border: "2px solid var(--line)", borderRadius: 20, padding: 16, boxShadow: "var(--shadow-sm)" }}>
-      <div style={{ fontFamily: "'Baloo 2', cursive", fontWeight: 800, fontSize: 16, marginBottom: 12 }}>{title}</div>
+      <h2 style={{ fontFamily: "'Baloo 2', cursive", fontWeight: 800, fontSize: 16, margin: "0 0 12px" }}>{title}</h2>
       {children}
     </div>
   );

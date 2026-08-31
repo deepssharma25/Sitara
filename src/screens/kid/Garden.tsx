@@ -84,7 +84,7 @@ export function Garden() {
             <GardenScene theme={season} size={74} showCompanion={false} rounded={0} />
           </span>
           <span style={{ flex: 1, minWidth: 0 }}>
-            <span style={{ display: "block", fontFamily: "'Baloo 2', cursive", fontWeight: 800, fontSize: 15.5, color: "var(--marigold-deep)", lineHeight: 1.15 }}>
+            <span style={{ display: "block", fontFamily: "'Baloo 2', cursive", fontWeight: 800, fontSize: 15.5, color: "var(--warn-strong)", lineHeight: 1.15 }}>
               {t("garden.festivalHere", { name: L(season.name) })}
             </span>
             <span style={{ display: "block", fontWeight: 800, fontSize: 12.5, color: "var(--ink2)", marginTop: 1 }}>
@@ -122,7 +122,7 @@ export function Garden() {
 
         {isCurrentFocused &&
           (prog.isMax ? (
-            <div style={{ marginTop: 12, background: "var(--marigold-soft)", borderRadius: 16, padding: 12, fontFamily: "'Baloo 2', cursive", fontWeight: 800, fontSize: 15.5, color: "var(--marigold-deep)", textAlign: "center" }}>
+            <div style={{ marginTop: 12, background: "var(--marigold-soft)", borderRadius: 16, padding: 12, fontFamily: "'Baloo 2', cursive", fontWeight: 800, fontSize: 15.5, color: "var(--warn-strong)", textAlign: "center" }}>
               {t("garden.allUnlocked")}
             </div>
           ) : (
@@ -265,7 +265,7 @@ function TrailNode({
           fontFamily: "'Baloo 2', cursive",
           fontWeight: 800,
           fontSize: 11,
-          color: locked ? "var(--ink3)" : "var(--ink)",
+          color: state === "current" ? "var(--on-marigold)" : locked ? "var(--ink3)" : "var(--ink)",
           background: state === "current" ? "var(--marigold)" : "transparent",
           padding: state === "current" ? "2px 9px" : 0,
           borderRadius: 999,

@@ -69,7 +69,7 @@ export function ParentShell() {
         ) : error ? (
           <Centered>
             <Tara mood="wait" size={100} />
-            <p style={{ ...msg, color: "var(--redo)" }}>{error}</p>
+            <p style={{ ...msg, color: "var(--redo-strong)" }}>{error}</p>
           </Centered>
         ) : current === "home" ? (
           <Dashboard onVerify={() => setSection("verify")} onAssign={goAssign} />

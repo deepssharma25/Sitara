@@ -13,6 +13,8 @@ import type { LangCode } from "./languages";
 export type StringKey = keyof typeof en;
 
 const en = {
+  // a11y
+  "a11y.skipToContent": "Skip to content",
   // nav
   "nav.today": "Today",
   "nav.stars": "Stars",
@@ -206,6 +208,9 @@ const en = {
   "p.assign.chorePlaceholder": "e.g. Water the balcony plants",
   "p.assign.pickIcon": "Pick an icon",
   "p.assign.howOften": "How often?",
+  "p.assign.stepOf": "Step {n} of {total}",
+  "p.a11y.dayDone": "{day}: done",
+  "p.a11y.dayNotDone": "{day}: not done",
   "p.freq.once": "Just once",
   "p.freq.daily": "Every day",
   "p.freq.weekend": "Weekends",

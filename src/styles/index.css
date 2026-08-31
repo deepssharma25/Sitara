@@ -4,11 +4,14 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Focus ring is a product rule: 3px solid var(--focus) with offset everywhere. */
+/* Focus ring is a product rule (WCAG 2.4.7 / 1.4.11): a 3px ring in a colour
+   that itself clears 3:1 against both theme backgrounds, on every interactive
+   element. Never override this with `outline: none`. */
 @layer base {
   :focus-visible {
-    outline: 3px solid var(--focus);
+    outline: 3px solid var(--focus-ring, #ffb44d);
     outline-offset: 2px;
+    border-radius: inherit;
   }
 
   /* No horizontal scroll at any viewport. `clip` doesn't create a scroll
@@ -36,6 +39,30 @@
   canvas {
     max-width: 100%;
   }
+}
+
+/* Skip link (WCAG 2.4.1): off-screen until it receives keyboard focus, then it
+   drops into the top-left so the first Tab reveals a "Skip to content" jump. */
+.skip-link {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: 200;
+  transform: translateY(-150%);
+  background: var(--marigold);
+  color: var(--on-marigold);
+  font-family: "Baloo 2", cursive;
+  font-weight: 800;
+  font-size: 14px;
+  padding: 10px 16px;
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+  text-decoration: none;
+  transition: transform 0.16s ease;
+}
+.skip-link:focus,
+.skip-link:focus-visible {
+  transform: translateY(0);
 }
 
 /* Utility: hide on very narrow screens (used to trim the top bar on phones). */
@@ -144,8 +171,11 @@
   display: var(--sbar);
   position: sticky;
   top: 56px;
-  max-height: calc(100vh - 56px);
+  height: calc(100vh - 56px);
   overflow-y: auto;
+  /* Vertical divider so the tab column reads as anchored navigation rather
+     than buttons floating over the content canvas. */
+  border-right: 1px solid var(--line);
 }
 .shell-bottomnav {
   display: var(--bnav);

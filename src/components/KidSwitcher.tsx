@@ -142,7 +142,7 @@ function PinPad({ kid, onOk, onCancel }: { kid: Kid; onOk: () => void; onCancel:
             <span key={i} style={{ width: 14, height: 14, borderRadius: "50%", background: i < entry.length ? "var(--marigold)" : "var(--card2)", border: "2px solid var(--line)" }} />
           ))}
         </div>
-        {wrong && <div style={{ marginTop: 8, fontWeight: 800, fontSize: 13, color: "var(--redo)" }}>{t("kid.wrongPin")}</div>}
+        {wrong && <div style={{ marginTop: 8, fontWeight: 800, fontSize: 13, color: "var(--redo-strong)" }}>{t("kid.wrongPin")}</div>}
         <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 10, marginTop: 16 }}>
           {["1", "2", "3", "4", "5", "6", "7", "8", "9"].map((d) => (
             <button key={d} onClick={() => press(d)} style={padBtn}>{d}</button>

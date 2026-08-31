@@ -73,7 +73,7 @@ export function RewardShop() {
         <span style={{ flexShrink: 0, lineHeight: 0 }}>
           <Tara mood="happy" size={32} />
         </span>
-        <span style={{ fontWeight: 800, fontSize: 13.5, color: "var(--marigold-deep)", lineHeight: 1.35 }}>{quote}</span>
+        <span style={{ fontWeight: 800, fontSize: 13.5, color: "var(--warn-strong)", lineHeight: 1.35 }}>{quote}</span>
       </div>
 
       {/* The lane */}
@@ -129,7 +129,7 @@ function BalanceMarker({ balance, allDone }: { balance: number; allDone?: boolea
         </div>
       </div>
       <div style={{ flex: 1, height: 2, background: "repeating-linear-gradient(90deg, var(--marigold) 0 8px, transparent 8px 14px)" }} />
-      <span style={{ fontFamily: "'Baloo 2', cursive", fontWeight: 800, fontSize: 12.5, color: "var(--marigold-deep)", whiteSpace: "nowrap" }}>
+      <span style={{ fontFamily: "'Baloo 2', cursive", fontWeight: 800, fontSize: 12.5, color: "var(--warn-strong)", whiteSpace: "nowrap" }}>
         {t(allDone ? "shop.youHaveGrabAny" : "shop.youHave", { n: balance })}
       </span>
     </div>
@@ -287,7 +287,7 @@ function CouponOverlay({ coupon, onClose }: { coupon: CouponState; onClose: () =
             <div style={{ fontFamily: "'Baloo 2', cursive", fontWeight: 800, fontSize: 20, marginTop: 6 }}>
               {L(coupon.reward.title)}
             </div>
-            <div style={{ fontFamily: "'Baloo 2', cursive", fontWeight: 800, fontSize: 15, letterSpacing: 3, color: "var(--marigold-deep)", marginTop: 6 }}>{coupon.code}</div>
+            <div style={{ fontFamily: "'Baloo 2', cursive", fontWeight: 800, fontSize: 15, letterSpacing: 3, color: "var(--warn-strong)", marginTop: 6 }}>{coupon.code}</div>
           </div>
           <div className="anim-pulse" style={{ display: "inline-flex", alignItems: "center", gap: 8, marginTop: 14, background: "var(--card2)", borderRadius: 999, padding: "7px 14px", fontWeight: 800, fontSize: 13.5, color: "var(--ink2)" }}>
             <Glyph name="clock" size={16} />
