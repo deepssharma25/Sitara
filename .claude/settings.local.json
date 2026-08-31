@@ -104,7 +104,8 @@
       "Bash(unzip -q Sitara-PRD.docx -d _pchk)",
       "Bash(node build-script-v2.js)",
       "Bash(node ./node_modules/vite/bin/vite.js --host)",
-      "Bash(git rm *)"
+      "Bash(git rm *)",
+      "Bash(git fetch *)"
     ]
   }
 }
